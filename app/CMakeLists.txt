@@ -1,6 +1,7 @@
 file(GLOB SRC_FILES "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp")
 
 set(APP_SOURCES "${SRC_FILES}")
+set(EXECUTABLE_NAME main)
 
 add_executable(${EXECUTABLE_NAME} ${APP_SOURCES})
 
