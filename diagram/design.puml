@@ -1,0 +1,131 @@
+@startuml
+
+' =========================
+' Core Layer
+' =========================
+
+class Logger {
+  - config : Config
+  + init(cfg : Config)
+  + getStream(severity, file, line) : LogStreamProxy
+}
+
+class Config {
+  + log_dir : string
+  + log_to_stderr : bool
+  + colored : bool
+  + min_level : Severity
+}
+
+enum Severity {
+  INFO
+  WARNING
+  ERROR
+  FATAL
+  DEBUG
+}
+
+' =========================
+' Frontend Layer
+' =========================
+
+class LogStreamProxy {
+  - severity : Severity
+  - file : string
+  - line : int
+  - internal_stream
+  + operator<<(value) : LogStreamProxy&
+  + flush()
+}
+
+class ScopedLog {
+  - name : string
+  - start_time
+  + ScopedLog(name)
+  + ~ScopedLog()
+}
+
+class RateLimiter {
+  + shouldLog() : bool
+}
+
+' =========================
+' Formatter Layer
+' =========================
+
+class Formatter {
+  + format(value, stream)
+}
+
+class ContainerFormatter {
+  + format(container, stream)
+}
+
+class MapFormatter {
+  + format(map, stream)
+}
+
+class PairFormatter {
+  + format(pair, stream)
+}
+
+class StringFormatter {
+  + format(string, stream)
+}
+
+Formatter <|-- ContainerFormatter
+Formatter <|-- MapFormatter
+Formatter <|-- PairFormatter
+Formatter <|-- StringFormatter
+
+' =========================
+' Structured Logging
+' =========================
+
+class KeyValue {
+  + key : string
+  + value
+}
+
+' =========================
+' Utils Layer
+' =========================
+
+class TimeUtil {
+  + now() : string
+}
+
+class ThreadUtil {
+  + getThreadId() : int
+}
+
+class ColorUtil {
+  + colorize(text, severity) : string
+}
+
+class FileUtil {
+  + createSymlink(path)
+  + ensureDir(path)
+}
+
+' =========================
+' Relationships
+' =========================
+
+Logger --> Config
+Logger --> LogStreamProxy
+
+LogStreamProxy --> Severity
+LogStreamProxy --> Formatter
+LogStreamProxy --> TimeUtil
+LogStreamProxy --> ThreadUtil
+LogStreamProxy --> ColorUtil
+
+ScopedLog --> Logger
+ScopedLog --> TimeUtil
+
+RateLimiter --> LogStreamProxy
+
+KeyValue --> Formatter
+
+@enduml
