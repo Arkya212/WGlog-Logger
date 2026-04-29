@@ -93,6 +93,6 @@ install(
     RUNTIME DESTINATION bin)
 
 install(
-    TARGETS "LLSrc"
+    TARGETS "AllocSrc"
     ARCHIVE DESTINATION lib
     LIBRARY DESTINATION lib)
