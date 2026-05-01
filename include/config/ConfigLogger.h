@@ -56,7 +56,7 @@ struct configLogger::Config
     Config& operator=(const Config&) = delete;
 
     Config(Config&&) noexcept;
-    Config&& operator=(Config&&) noexcept;
+    Config& operator=(Config&&) noexcept = default;
 
     static std::unique_ptr<Config> obj;
     std::unique_ptr<Config> getInstance()
