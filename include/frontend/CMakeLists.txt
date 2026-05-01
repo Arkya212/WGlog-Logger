@@ -1,1 +1,0 @@
-target_include_directories(${LIBRARY_SRC_NAME} PUBLIC "${CMAKE_SOURCE_DIR}/include/frontend")
