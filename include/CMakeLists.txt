@@ -1,6 +1,9 @@
-add_subdirectory(config)
-add_subdirectory(utils)
-add_subdirectory(frontend)
-add_subdirectory(formatter)
+# Define the library once
+add_library(WGlogHeaders INTERFACE)
 
-target_include_directories(${LIBRARY_SRC_NAME} PUBLIC "${CMAKE_SOURCE_DIR}/include")
+# Add the base include folder
+target_include_directories(WGlogHeaders INTERFACE "${CMAKE_SOURCE_DIR}/include")
+# add_subdirectory(utils)
+# add_subdirectory(frontend)
+# add_subdirectory(formatter)
+

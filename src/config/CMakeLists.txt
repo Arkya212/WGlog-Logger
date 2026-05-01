@@ -7,6 +7,11 @@ target_link_libraries(
             cxxopts::cxxopts
             glog::glog)
 
+target_link_libraries(
+    "${LIBRARY_NAME}"    
+    PUBLIC WGlogHeaders
+)
+
 if(${ENABLE_WARNINGS})
     target_set_warnings(
         TARGET
