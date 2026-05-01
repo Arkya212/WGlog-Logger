@@ -1,5 +1,6 @@
 #include "Init.h"
 #include <glog/logging.h>
+#include <filesystem>
 
 using namespace configLogger;
 
@@ -40,6 +41,8 @@ void wglog::init(const Config& cfg)
         return;
     }
 
+    validateConfig(cfg);
+
     FLAGS_log_dir = cfg.log_dir;
     FLAGS_logtostderr = cfg.log_to_stderr;
     FLAGS_minloglevel = cfg.min_level;
@@ -47,4 +50,20 @@ void wglog::init(const Config& cfg)
 
     //Making shared pointer CmdLineSingleton so that the function can use this.
     google::InitGoogleLogging(auto->_argv);
+}
+
+void wglog::validateConfig(const Config& cfg)
+{
+    if(!std::filesystem::exists(cfg.log_dir))
+    {
+        std::cerr << "Invalid Sink. File doesn't exists ! Defaulting to /tmp ..."
+
+        cfg.log_dir = "/tmp";
+    }
+
+    if(min_level >= Severity::COUNT)
+    {
+        std::cerr << "Invalid Level. Default to INFO";
+        cfg.min_level = Severity::INFO;
+    }
 }
