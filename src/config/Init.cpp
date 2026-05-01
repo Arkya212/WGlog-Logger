@@ -1,0 +1,50 @@
+#include "Init.h"
+#include <glog/logging.h>
+
+using namespace configLogger;
+
+/*
+InitGoogleLogging() function needs to 
+know the runtime file name. Its 
+recommended to store argc and argv which 
+are runtime parameters passed to main in
+a singleton. So, this will be done here.
+
+Its not recommended to store 
+char const** argv_ in a class, as it 
+needs to be available for the entire
+lifetime of program.
+
+https://stackoverflow.com/questions/36998143/alternative-way-to-obtain-argc-and-argv-of-a-process
+*/
+
+//No need for defining this bcz moves are defined already but just in case if some config with variable size comes...
+Config(Config&& other) noexcept
+    : log_dir(std::move(other.log_dir)),
+      log_to_stderr(other.log_to_stderr),
+      colored(other.colored),
+      min_level(other.min_level)
+{
+
+}
+
+// Used when init called with same object multiple times
+static uint8_t initCall = 0;
+void wglog::init(const Config& cfg)
+{
+    initCall++;
+
+    if(initCall > 0)
+    {
+        std::cout << "Can't call init multiple times \n";
+        return;
+    }
+
+    FLAGS_log_dir = cfg.log_dir;
+    FLAGS_logtostderr = cfg.log_to_stderr;
+    FLAGS_minloglevel = cfg.min_level;
+    auto obj = CmdLineArgsSingleton::getInstance();
+
+    //Making shared pointer CmdLineSingleton so that the function can use this.
+    google::InitGoogleLogging(auto->_argv);
+}
