@@ -36,7 +36,7 @@ void wglog::init(const Config& cfg)
 
     if(initCall > 0)
     {
-        std::cout << "Can't call init multiple times \n";
+        std::cerr << "Can't call init multiple times \n";
         return;
     }
 

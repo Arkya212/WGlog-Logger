@@ -64,7 +64,7 @@ struct configLogger::Config
         if(obj==nullptr)
             return std::make_shared<Config>();
         
-        std::cout << "Cannot change Logging Config multiple times!!! \n";
+        std::cerr << "Cannot change Logging Config multiple times!!! \n";
         return obj;
     }
 
