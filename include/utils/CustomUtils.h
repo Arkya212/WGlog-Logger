@@ -1,7 +1,7 @@
 #pragma once
 
 #include <string>
-#include <config/ConfigLogger.h>
+#include "config/ConfigLogger.h"
 
 namespace wglog
 {
