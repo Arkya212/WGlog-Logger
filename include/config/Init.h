@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Config.h"
+#include "ConfigLogger.h"
 
 namespace wglog
 {
