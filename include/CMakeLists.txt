@@ -1,2 +1,4 @@
-set(LIBRARY_NAME "LLSrc")
-target_include_directories(${LIBRARY_NAME} PUBLIC "${CMAKE_SOURCE_DIR}/include")
+add_subdirectory(config)
+add_subdirectory(utils)
+add_subdirectory(frontend)
+add_subdirectory(formatter)
