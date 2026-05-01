@@ -1,2 +1,1 @@
-set(LIBRARY_NAME "WGlogSrcLib")
-target_include_directories(${LIBRARY_NAME} PUBLIC "${CMAKE_SOURCE_DIR}/include/config")
+target_include_directories(${LIBRARY_SRC_NAME} PUBLIC "${CMAKE_SOURCE_DIR}/include/config")

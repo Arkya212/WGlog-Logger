@@ -85,7 +85,7 @@ endif()
 add_subdirectory(src)
 add_subdirectory(app)
 
-# INSTALL TARGETS
+# INSTALL TARGETS FOR LIBRARY AND EXECUTABLE
 install(
     TARGETS ${EXECUTABLE_NAME}
     ARCHIVE DESTINATION lib
@@ -93,6 +93,11 @@ install(
     RUNTIME DESTINATION bin)
 
 install(
-    TARGETS "AllocSrc"
+    TARGETS "WGlogConfigLib"
     ARCHIVE DESTINATION lib
     LIBRARY DESTINATION lib)
+
+# install(
+#     TARGETS "WGlogFrontendLib"
+#     ARCHIVE DESTINATION lib
+#     LIBRARY DESTINATION lib)

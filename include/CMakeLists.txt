@@ -3,5 +3,4 @@ add_subdirectory(utils)
 add_subdirectory(frontend)
 add_subdirectory(formatter)
 
-set(LIBRARY_NAME "WGlogSrcLib")
-target_include_directories(${LIBRARY_NAME} PUBLIC "${CMAKE_SOURCE_DIR}/include")
+target_include_directories(${LIBRARY_SRC_NAME} PUBLIC "${CMAKE_SOURCE_DIR}/include")
