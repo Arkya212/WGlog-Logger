@@ -10,7 +10,7 @@ target_include_directories(${EXECUTABLE_NAME} PRIVATE ${LIBRARY_INCLUDES})
 
 target_link_libraries(
     ${EXECUTABLE_NAME}
-    PRIVATE AllocSrc
+    PRIVATE WGlogHeaders
             fmt::fmt
             cxxopts::cxxopts
             glog::glog)
