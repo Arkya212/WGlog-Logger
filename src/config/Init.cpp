@@ -1,8 +1,9 @@
 #include "config/Init.h"
 #include <glog/logging.h>
 #include <filesystem>
+#include <iostream>
 
-using namespace configLogger;
+// using namespace configLogger;
 
 /*
 InitGoogleLogging() function needs to 
@@ -20,7 +21,7 @@ https://stackoverflow.com/questions/36998143/alternative-way-to-obtain-argc-and-
 */
 
 //No need for defining this bcz moves are defined already but just in case if some config with variable size comes...
-Config(Config&& other) noexcept
+configLogger::Config::Config(Config&& other) noexcept
     : log_dir(std::move(other.log_dir)),
       log_to_stderr(other.log_to_stderr),
       colored(other.colored),
@@ -31,39 +32,42 @@ Config(Config&& other) noexcept
 
 // Used when init called with same object multiple times
 static uint8_t initCall = 0;
-void wglog::init(const Config& cfg)
+namespace wglog
 {
-    initCall++;
-
-    if(initCall > 1)
+    void init(configLogger::Config& cfg)
     {
-        std::cerr << "Can't call init multiple times \n";
-        return;
+        initCall++;
+
+        if(initCall > 1)
+        {
+            std::cerr << "Can't call init multiple times \n";
+            return;
+        }
+
+        wglog::validateConfig(cfg);
+
+        FLAGS_log_dir = cfg.log_dir;
+        FLAGS_logtostderr = cfg.log_to_stderr;
+        FLAGS_minloglevel = static_cast<google::int32>(cfg.min_level);
+        auto& obj = configLogger::CmdLineArgsSingleton::getInstance();
+
+        //Making shared pointer CmdLineSingleton so that the function can use this.
+        google::InitGoogleLogging(obj._argv);
     }
 
-    validateConfig(cfg);
-
-    FLAGS_log_dir = cfg.log_dir;
-    FLAGS_logtostderr = cfg.log_to_stderr;
-    FLAGS_minloglevel = cfg.min_level;
-    auto obj = CmdLineArgsSingleton::getInstance();
-
-    //Making shared pointer CmdLineSingleton so that the function can use this.
-    google::InitGoogleLogging(auto->_argv);
-}
-
-void wglog::validateConfig(const Config& cfg)
-{
-    if(!std::filesystem::exists(cfg.log_dir))
+    void validateConfig(configLogger::Config& cfg)
     {
-        std::cerr << "Invalid Sink. File doesn't exists ! Defaulting to /tmp ..."
+        if(!std::filesystem::exists(cfg.log_dir))
+        {
+            std::cerr << "Invalid Sink. File doesn't exists ! Defaulting to /tmp ...\n";
 
-        cfg.log_dir = "/tmp";
-    }
+            cfg.log_dir = reinterpret_cast<const char*>("/tmp");
+        }
 
-    if(min_level >= Severity::COUNT)
-    {
-        std::cerr << "Invalid Level. Default to INFO";
-        cfg.min_level = Severity::INFO;
+        if(cfg.min_level >= Severity::COUNT)
+        {
+            std::cerr << "Invalid Level. Default to INFO";
+            cfg.min_level = Severity::INFO;
+        }
     }
 }
