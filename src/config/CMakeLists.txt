@@ -2,7 +2,7 @@ set (LIBRARY_NAME "WGlogConfigLib")
 
 add_library(${LIBRARY_NAME} 
                             STATIC Init.cpp
-                            Logger.cpp)
+                            LoggerFactory.cpp)
 target_link_libraries(
     "${LIBRARY_NAME}"
     PRIVATE fmt::fmt
