@@ -1,4 +1,5 @@
 #include "config/Init.h"
+#include <fmt/core.h>
 #include <glog/logging.h>
 #include <filesystem>
 #include <iostream>
@@ -40,7 +41,7 @@ namespace wglog
 
         if(initCall > 1)
         {
-            std::cerr << "Can't call init multiple times \n";
+            fmt::println(stderr, "Can't call init multiple times");
             return;
         }
 
@@ -59,14 +60,14 @@ namespace wglog
     {
         if(!std::filesystem::exists(cfg.log_dir))
         {
-            std::cerr << "Invalid Sink. File doesn't exists ! Defaulting to /tmp ...\n";
+            fmt::println(stderr, "Invalid Sink. File doesn't exists ! Defaulting to /tmp ...");
 
             cfg.log_dir = reinterpret_cast<const char*>("/tmp");
         }
 
         if(cfg.min_level >= Severity::COUNT)
         {
-            std::cerr << "Invalid Level. Default to INFO";
+            fmt::println(stderr, "Invalid Level. Default to INFO");
             cfg.min_level = Severity::INFO;
         }
     }

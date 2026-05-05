@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common_includes.h"
+#include <fmt/core.h>
 #include <memory>
 
 namespace configLogger
@@ -62,7 +63,7 @@ struct configLogger::Config
         if(cfg_obj==nullptr)
             return std::make_unique<Config>(cmd_obj._argv);
         
-        std::cerr << "Cannot change Logging Config multiple times!!! \n";
+        fmt::println(stderr, "Cannot change Logging Config multiple times!!!");
         return std::move(cfg_obj);
     }
 
