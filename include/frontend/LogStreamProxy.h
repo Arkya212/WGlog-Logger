@@ -7,6 +7,7 @@
 //Buffer internal to the istream logger
 namespace
 {
+    constexpr std::size_t BUFFER_SIZE = 128; //128 bytes buffer
     class LogBuffer;
 } // namespace
 
@@ -37,33 +38,89 @@ of optimized fmt and lot of formatting.
 
 - Here, we assume chars can be anything, so we use a type T and we assign it the characteristics of all possible character types by using char_traits. So, chars means not 1 byte but can be wide chars as well.
 
+- If there is data in internal buffer, its called pending data bcz the user's ostream has NOT consumed it.
+
 - xsputn(s, count) 
-  => writes count chars to output arr whose first element is pointed to by s. The characters are written as if by repeated calls to sputc()
+  => writes count chars to output arr whose first element is pointed to by s (s points to the string that user inputs). The characters are written as if by repeated calls to sputc()
   => pptr() == epptr() - put area full, std allows us to do anything, either call overflow() or do anything else your wish
 
 - overflow() 
-  => this function ensures that there is space at the put area for at least one character.
+  => this function ensures that there is space at the put area (which is the buffer) for at least one character.
   => Must follow the req otherwise invalid: https://en.cppreference.com/cpp/io/basic_streambuf/overflow#Implementation_requirements
 
-- pbase(beginning of buff), pptr(curr ptr pos), epptr(end of buff + 1), pbump( int count ) - positions pptr by count (may be +ve or -ve - Bounded by INT_MAX) chars AND need to write the checks if it goes outside base area.
+- pbase(beginning of buff), pptr(curr ptr pos where ch will be written), epptr(end of buff + 1), pbump( int count ) - positions pptr by count (may be +ve or -ve - Bounded by INT_MAX) chars AND need to write the checks if it goes outside base area.
 
-- setp( char_type* pbeg, char_type* pend ); - sets the buffer area
+- setp( char_type* pbeg, char_type* pend ); - sets the buffer area or put area
 */
 
 //Default is char, T is a char ensured by traits class
+// basic_stream buf template has 2 classes that need to be overloaded.
+// Every basic_streambuf specialization has a traits_type typedef that points to the character traits in use (by default std::char_traits<CharT>). That class provides the static function eof()
 template<typename T, class CharT= char>
 class LogBuffer : std::basic_streambuf<CharT>
 {
-  using 
-  private:
-    std::vector<char> _buffer;
+  using Base = std::basic_streambuf<CharT>
+  //member function defn
+  using traits_type = typename Base::traits_type;
+  using char_type = typename Base::char_type;
+  using int_type = typename Base::int_type;
 
-  public:
+  private:
+    std::vector<char_type> _buffer;
+
+  protected:
     explicit LogBuffer()
     {
+        _buffer.resize(BUFFER_SIZE);
         //setting put area
-
+        Base::setp(_buffer.data(), _buffer.data() + _buffer.size());
     }
+
+    virtual std::streamsize xsputn( const char_type* s, std::streamsize count ) override
+    {
+        if(Base::pptr() == Base::epptr())
+        {
+            Base::overflow();
+        }
+
+        return Base::xsputn(s, count);
+    }
+
+    virtual int_type overflow( int_type ch) override
+    {
+        //Req1
+        if((ch != traits_type::eof()) && (pbase() != nullptr))
+        {
+            if(pptr() == epptr())
+            {
+                std::ptrdiff_t r = pptr() - pbase();
+                //TODO: Instead of resizing flush to some place and then continue
+                _buffer.resize(_buffer.size()*2);
+                Base::setp(_buffer.data(), _buffer.data() + _buffer.size()); //consume twice the data from stream.
+
+                Base::pbump(static_cast<int> (r));
+            }
+
+            // Write the new character
+            *pptr() = ch;
+            pbump(1);
+
+            return traits_type::to_int_type(ch);
+        }
+
+        return traits_type::eof();
+    }
+
+    void printBuffer()
+    {
+        std::ptrdiff_t r = pptr()-pbase();
+        for(char_type* i=pbase(); i<pptr(); i++)
+        {
+            std::cout << *i << "\n";
+        }
+    }
+
+    //TODO: Define for insertion operators.
 };
 
 class wglog::LogStreamProxy
@@ -72,7 +129,9 @@ class wglog::LogStreamProxy
     Severity _severity;
     const char* _file;
     int _line;
-    std::ostream _internal_stream;
+    //Assuming char based logging for now
+    LogBuffer<char> _logbuf;
+    std::ostream _internal_stream{&_logbuf}; //to init we use {}
 
   public:
     explicit LogStreamProxy(Severity severity, 
