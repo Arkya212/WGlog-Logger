@@ -1,4 +1,5 @@
 #include <glog/logging.h>
+#include "frontend/LogStreamProxy.h"
 
 wglog::LogStreamProxy::LogStreamProxy(Severity sev, 
                                       const char* file, 
@@ -36,7 +37,8 @@ template<typename T>
 wglog::LogStreamProxy::
 LogStreamProxy& operator<<(T&& val)
 {
-    _internal_buff << std::forward<T>(val);
+    _internal_stream << std::forward<T>(val);
+    _internal_stream.printBuffer();
     return *this;
 }
 
