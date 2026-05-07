@@ -7,6 +7,8 @@
 #include "config/ConfigLogger.h"
 #include <array>
 #include <string>
+#include <memory>
+#include <string_view>
 
 //Buffer internal to the istream logger
 namespace
@@ -25,16 +27,6 @@ namespace wglog
     class LogStreamProxy;
 }
 
-/*
-Define a buffer of vector<char> and connect it to
-ostream, and have a feature to store it as a binary buffer.
-
-Another thing to do:
-we can connect the ostream<<() function with fmt library
-so, without the internal buffer we can get the benefit
-of optimized fmt and lot of formatting.
-*/
-
 //Default is char, T is a char ensured by traits class
 // basic_stream buf template has 2 classes that need to be overloaded.
 // Every basic_streambuf specialization has a traits_type typedef that points to the character traits in use (by default std::char_traits<CharT>). That class provides the static function eof()
@@ -48,12 +40,22 @@ std::ostream _internal_stream{&_logbuf};
 the constructor expects a std::streambuf*, but _logbuf is a LogBuffer*. Because LogBuffer inherits privately, the compiler cannot convert LogBuffer* to std::streambuf*. Hence the error.
 */
 
+/*
+Calling the google Log function in sync will lead to fragmented logs
+generated, so we keep the custom buffer just as data accumulator and
+LogStreamProxy will call the glog library as final sink
+*/
+
 // Ostream Custom Buffer
 /*
 Issue of mem corruption, vec reallocates so setp
 call sets the internal pts pptr etc, which happen
 to point to garbage if vector grows. So, using a vector
 is not beneficial. Rather having a fixed size buffer is.
+
+OR we use vector but don't reallocate it, rather keep it
+steady and copy by overriding. May lead to mem fragmentation
+will deal with it later
 */
 template<typename T, class CharT= char>
 class wglog::internal::LogBufferOut : public std::basic_streambuf<CharT>
@@ -73,13 +75,16 @@ using Base::pbase;
 using Base::pbump;
 
 private:
-    std::array<char_type, BUFFER_SIZE> _buffer;
+    // std::array<char_type, BUFFER_SIZE> _buffer;
+    std::vector<char_type> _buffer;
+    std::string _accumulated;      // The growing final message
 
 protected:
     explicit LogBufferOut()
     {
         //setting put area
-        setp(_buffer.data(), _buffer.data() + BUFFER_SIZE);
+        _buffer.resize(BUFFER_SIZE);
+        setp(_buffer.data(), _buffer.data() + _buffer.size());
     }
 
     // s is the source data to be written to buff
@@ -141,21 +146,24 @@ protected:
     */
    virtual int sync() override 
    {
-        std::ptrdiff_t bytes_in_buff = pptr() - pbase();
-
-        if (bytes_in_buff > 0) {
-            // Need to null terminate the buff so converting to string
-            // string_view doesn't do allocation, just reads without ownership
-            LOG(INFO) << std::string_view(pbase(), bytes_in_buff);
-
-            // This effectively clears the buffer by allowing overwriting.
+        std::ptrdiff_t n = pptr() - pbase();
+        if (n > 0) 
+        {
+            _accumulated.append(pbase(), n);
+            
+            // Reset vec ptrs to the beginning to overwrite
             setp(_buffer.data(), _buffer.data() + _buffer.size());
         }
+        return 0;
+   }
 
-        return 0; // Return 0 for success, -1 for failure
+
+   public:
+    const std::string& get_final_message() 
+    {
+        sync();
+        return _accumulated;
     }
-
-
 
     void printBuffer()
     {
@@ -177,8 +185,8 @@ class wglog::LogStreamProxy
     const char* _file;
     int _line;
     //Assuming char based logging for now
-    wglog::internal::LogBufferOut<char> _logbuf;
-    std::ostream _internal_stream{&_logbuf}; //to init we use {}
+    std::unique_ptr<wglog::internal::LogBufferOut<char>> _logbuf;
+    std::unique_ptr<std::ostream> _internal_stream; //to init we use {}
 
   public:
     explicit LogStreamProxy(Severity severity, 
@@ -188,12 +196,10 @@ class wglog::LogStreamProxy
     LogStreamProxy(const LogStreamProxy&) = delete;
     LogStreamProxy& operator=(const LogStreamProxy&) = delete;
 
-    LogStreamProxy(LogStreamProxy&&) noexcept;
-    LogStreamProxy&& operator=(LogStreamProxy&&) noexcept;
+    LogStreamProxy(LogStreamProxy&&) noexcept =default;
+    LogStreamProxy& operator=(LogStreamProxy&&) noexcept =default;
 
     template<typename T>
     LogStreamProxy& operator<<(T&& value);
-
-    void flush();
 };
 
