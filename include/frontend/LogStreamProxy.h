@@ -5,11 +5,13 @@
 #include <streambuf>
 #include <iostream>
 #include "config/ConfigLogger.h"
+#include <array>
+#include <string>
 
 //Buffer internal to the istream logger
 namespace
 {
-    constexpr std::size_t BUFFER_SIZE = 128; //128 bytes buffer
+    constexpr std::size_t BUFFER_SIZE = 1024; //1KB buffer
 } // namespace
 
 namespace wglog::internal
@@ -47,6 +49,12 @@ the constructor expects a std::streambuf*, but _logbuf is a LogBuffer*. Because 
 */
 
 // Ostream Custom Buffer
+/*
+Issue of mem corruption, vec reallocates so setp
+call sets the internal pts pptr etc, which happen
+to point to garbage if vector grows. So, using a vector
+is not beneficial. Rather having a fixed size buffer is.
+*/
 template<typename T, class CharT= char>
 class wglog::internal::LogBufferOut : public std::basic_streambuf<CharT>
 {
@@ -65,51 +73,89 @@ using Base::pbase;
 using Base::pbump;
 
 private:
-    std::vector<char_type> _buffer;
+    std::array<char_type, BUFFER_SIZE> _buffer;
 
 protected:
     explicit LogBufferOut()
     {
-        _buffer.resize(BUFFER_SIZE);
-        int_type buffer_size = _buffer.size();
         //setting put area
-        setp(_buffer.data(), _buffer.data() + buffer_size);
+        setp(_buffer.data(), _buffer.data() + BUFFER_SIZE);
     }
 
+    // s is the source data to be written to buff
     virtual std::streamsize xsputn( const char_type* s, std::streamsize count ) override
     {
-        if(Base::pptr() == Base::epptr())
+        std::streamsize written = 0;
+        while(written < count)
         {
-            Base::overflow();
+            std::streamsize left_space = epptr()-pptr();
+
+            if(left_space == 0)
+            {
+                int ret = sync();
+                if(ret == -1)
+                {
+                    fmt::println(stderr, "Google Sink is failing !!!\n");
+                    break;
+                }
+                left_space = epptr()-pptr();
+            }
+
+            std::streamsize to_copy = std::min(count - written, left_space);
+            std::copy(s + written, s + written + to_copy, pptr());
+            pbump(static_cast<int>(to_copy));
+            written += to_copy;
         }
 
-        return Base::xsputn(s, count);
+        return written;
     }
 
     virtual int_type overflow( int_type ch) override
     {
+        int ret = sync();
+        if(ret ==-1) //will never happen in our case
+        {
+            return traits_type::eof();
+        }
         //Req1
         if((ch != traits_type::eof()) && (pbase() != nullptr))
         {
-            if(pptr() == epptr())
-            {
-                std::ptrdiff_t r = pptr() - pbase();
-                //TODO: Instead of resizing flush to some place and then continue
-                _buffer.resize(_buffer.size()*2);
-                Base::setp(_buffer.data(), _buffer.data() + _buffer.size()); //consume twice the data from stream.
-
-                Base::pbump(static_cast<int> (r));
-            }
-
-            // Write the new character
-            *pptr() = ch;
+            // After sync(), pptr() is reset to pbase(), so we have space
+            *pptr() = traits_type::to_char_type(ch);
             pbump(1);
-
-            return traits_type::to_int_type(ch);
+            return ch;
         }
 
-        return traits_type::eof();
+        return traits_type::not_eof(ch);
     }
+
+    /*
+    sync() For output streams, this typically results in writing the
+    contents of the put area into the associated sequence, i.e. flushing of
+    the output buffer. For input streams, this typically empties the get
+    area and forces a re-read from the associated sequence to pick up recent
+    changes. The default behavior (found, for example, in
+    std::basic_stringbuf), is to do nothing.
+
+    It is also triggered on std::endl
+    */
+   virtual int sync() override 
+   {
+        std::ptrdiff_t bytes_in_buff = pptr() - pbase();
+
+        if (bytes_in_buff > 0) {
+            // Need to null terminate the buff so converting to string
+            // string_view doesn't do allocation, just reads without ownership
+            LOG(INFO) << std::string_view(pbase(), bytes_in_buff);
+
+            // This effectively clears the buffer by allowing overwriting.
+            setp(_buffer.data(), _buffer.data() + _buffer.size());
+        }
+
+        return 0; // Return 0 for success, -1 for failure
+    }
+
+
 
     void printBuffer()
     {
@@ -121,52 +167,8 @@ protected:
     }
 };
 
-//Istream Custom Buffer
-template<typename T, class CharT= char>
-class wglog::internal::LogBufferIn : public std::basic_streambuf<CharT>
-{
-using Base = std::basic_streambuf<CharT>;
-//member function defn
-using traits_type = typename Base::traits_type;
-using char_type = typename Base::char_type;
-using int_type = typename Base::int_type;
-
-//Get Area
-using Base::setg;
-using Base::in_avail;
-using Base::showmanyc;
-using Base::eback;
-using Base::gptr;
-using Base::egptr;
-using Base::sbumpc;
-
-
-private:
-    std::vector<char_type> _buffer;
-
-protected:
-    explicit LogBufferIn()
-    {
-        _buffer.resize(BUFFER_SIZE);
-        int_type buffer_size = _buffer.size();
-        //making buf full initially with all 0s
-        setg(_buffer.data(), _buffer.data(), _buffer.data()+buffer_size);
-    }
-
-    // For get area buffer APIs - Tries to absorb input text into buf until Eof()
-    virtual std::streamsize xsgetn( char_type* s, std::streamsize count ) override
-    {
-        return Base::xsgetn(s, count);
-    }
-
-    virtual int_type underflow() override
-    {
-        // comes here bcz ((gptr()>=egptr()) || (gptr()==nullptr))
-        
-        setg(_buffer.data(), _buffer.data()+buffer_size, _buffer.data()+buffer_size);
-    }
-};
-
+//Istream Custom Buffer 
+// not needed bcz there are no read req on int_buff, it just collects user data and flushes
 
 class wglog::LogStreamProxy
 {
