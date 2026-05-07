@@ -4,6 +4,6 @@
 
 namespace wglog
 {
-    void init(const configLogger::Config& cfg);
-    bool validateConfig(const configLogger::Config& cfg);
+    void init(configLogger::Config& cfg);
+    void validateConfig(configLogger::Config& cfg);
 }
