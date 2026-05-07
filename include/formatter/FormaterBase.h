@@ -1,12 +1,17 @@
 #pragma once
+#include <string>
+#include <fmt/format.h>
+#include "config/ConfigLogger.h" 
+#include "config/LoggerFactory.h" // Needed for Logger::getStream
 
-namespace wlog 
+namespace wglog {
+
+template <typename... Args>
+inline void log_formatted(Severity sev, const char* file, int line, 
+                          fmt::format_string<Args...> format_str, Args&&... args) 
 {
-
-class LogStreamProxy;
-
-// generic fallback for any container
-template<typename T>
-void format(LogStreamProxy& stream, const T& value);
-
+    wglog::LogStreamProxy proxy = Logger::getStream(sev, file, line);
+    proxy << fmt::format(format_str, std::forward<Args>(args)...);
 }
+
+} // namespace wglog
