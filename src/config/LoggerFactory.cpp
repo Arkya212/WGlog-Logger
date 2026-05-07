@@ -3,6 +3,7 @@ Logger factory is defined here. It acts as factory
 for LoggerProxy.cpp
 */
 #include "config/LoggerFactory.h"
+#include "config/ConfigLogger.h"
 #include "config/Init.h"
 
 void wglog::Logger::init(configLogger::Config& cfg)
@@ -11,7 +12,9 @@ void wglog::Logger::init(configLogger::Config& cfg)
 }
 
 // Factory to create the proxy
-wglog::LogStreamProxy getStream(Severity severity, const char* file, int line) 
+wglog::LogStreamProxy 
+wglog::Logger::
+getStream(Severity severity, const char* file, int line) 
 {
     return wglog::LogStreamProxy(severity, file, line);
 }
