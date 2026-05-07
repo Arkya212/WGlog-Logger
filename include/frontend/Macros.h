@@ -1,18 +1,19 @@
 #pragma once
 
-#include "LogStreamProxy.h"
+#include "config/ConfigLogger.h" 
+#include "formatter/FormaterBase.h"
 
-using namespace wglog;
+//Called variadic Macros
+#define WLOG(...) \
+    wglog::log_formatted(Severity::INFO, __FILE__, __LINE__, __VA_ARGS__)
 
-#define WLOG() \
-    Logger::getStream(Severity::INFO, __FILE__, __LINE__)
+#define WERR(...) \
+    wglog::log_formatted(Severity::ERROR, __FILE__, __LINE__, __VA_ARGS__)
 
-#define WERR() \
-    Logger::getStream(Severity::ERROR, __FILE__, __LINE__)
+#define WWARN(...) \
+    wglog::log_formatted(Severity::WARNING, __FILE__, __LINE__, __VA_ARGS__)
 
-#define WWARN() \
-    Logger::getStream(Severity::WARNING, __FILE__, __LINE__)
+#define WDBG(...) \
+    wglog::log_formatted(Severity::DEBUG, __FILE__, __LINE__, __VA_ARGS__)
 
-#define WDBG() \
-    Logger::getStream(Severity::DEBUG, __FILE__, __LINE__)
 
