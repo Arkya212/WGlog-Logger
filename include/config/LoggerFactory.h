@@ -9,7 +9,7 @@ namespace wglog
   class LogStreamProxy;
 }
 
-class wlog::Logger : wglog::LogStreamProxy,
+class wglog::Logger : wglog::LogStreamProxy,
                      configLogger::Config
 {
   private:
