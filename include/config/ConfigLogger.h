@@ -20,7 +20,7 @@ enum class Severity
     COUNT
 };
 
-//TODO: Use Mayor's Singleton pattern to inject this Behaviour in every class.
+//TODO: Use Mayor's Singleton pattern    to inject this Behaviour in every class.
 // Making it shared for other functions of glog that might need argv
 struct configLogger::CmdLineArgsSingleton
 {
