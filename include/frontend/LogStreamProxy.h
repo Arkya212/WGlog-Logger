@@ -79,7 +79,7 @@ private:
     std::vector<char_type> _buffer;
     std::string _accumulated;      // The growing final message
 
-protected:
+public:
     explicit LogBufferOut()
     {
         //setting put area
@@ -87,6 +87,22 @@ protected:
         setp(_buffer.data(), _buffer.data() + _buffer.size());
     }
 
+    const std::string& get_final_message() 
+    {
+        sync();
+        return _accumulated;
+    }
+
+    void printBuffer()
+    {
+        std::ptrdiff_t r = pptr()-pbase();
+        for(char_type* i=pbase(); i<pptr(); i++)
+        {
+            std::cout << *i << "\n";
+        }
+    }
+
+protected:
     // s is the source data to be written to buff
     virtual std::streamsize xsputn( const char_type* s, std::streamsize count ) override
     {
@@ -156,23 +172,6 @@ protected:
         }
         return 0;
    }
-
-
-   public:
-    const std::string& get_final_message() 
-    {
-        sync();
-        return _accumulated;
-    }
-
-    void printBuffer()
-    {
-        std::ptrdiff_t r = pptr()-pbase();
-        for(char_type* i=pbase(); i<pptr(); i++)
-        {
-            std::cout << *i << "\n";
-        }
-    }
 };
 
 //Istream Custom Buffer 
@@ -199,7 +198,24 @@ class wglog::LogStreamProxy
     LogStreamProxy(LogStreamProxy&&) noexcept =default;
     LogStreamProxy& operator=(LogStreamProxy&&) noexcept =default;
 
+
+    /*
+    Overloading the insertion operator for any type:
+    https://medium.com/@technologic/securely-overloading-friend-operator-for-template-class-t-32988bc228f5
+
+    Here, we want to support operator<<() for a class. So, we take diff approach called
+    Perfect Forwarding
+    */
+
     template<typename T>
-    LogStreamProxy& operator<<(T&& value);
+    LogStreamProxy& operator<<(T&& value)
+    {
+        if(_internal_stream)
+        {
+            (*_internal_stream) << std::forward<T>(value);
+        }
+        // _internal_stream.printBuffer();
+        return *this;
+    }
 };
 
