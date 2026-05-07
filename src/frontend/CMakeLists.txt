@@ -1,14 +1,18 @@
 set (LIBRARY_NAME "WGlogFrontendLib")
 
 add_library(${LIBRARY_NAME} 
-            STATIC Init.cpp
-                   LogStreamProxy.cpp)
+            STATIC  LogStreamProxy.cpp)
 
 target_link_libraries(
     "${LIBRARY_NAME}"
     PRIVATE fmt::fmt
             cxxopts::cxxopts
             glog::glog)
+
+target_link_libraries(
+    "${LIBRARY_NAME}"    
+    PUBLIC WGlogHeaders
+)
 
 if(${ENABLE_WARNINGS})
     target_set_warnings(
