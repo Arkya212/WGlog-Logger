@@ -13,7 +13,8 @@
 //Buffer internal to the istream logger
 namespace
 {
-    constexpr std::size_t BUFFER_SIZE = 1024; //1KB buffer
+    constexpr std::size_t BUFFER_SIZE = 1024*4; //4KB buffer as std cpp
+    constexpr std::size_t GLOG_MAX_SIZE = 28000;
 } // namespace
 
 namespace wglog::internal
@@ -77,20 +78,22 @@ using Base::pbump;
 private:
     // std::array<char_type, BUFFER_SIZE> _buffer;
     std::vector<char_type> _buffer;
-    std::string _accumulated;      // The growing final message
+    // std::string _accumulated;      // The growing final message
+    std::vector<char_type> _ready_buffer;
 
 public:
     explicit LogBufferOut()
     {
         //setting put area
         _buffer.resize(BUFFER_SIZE);
+        _ready_buffer.resize(GLOG_MAX_SIZE);
         setp(_buffer.data(), _buffer.data() + _buffer.size());
     }
 
-    const std::string& get_final_message() 
+    const std::vector<char_type>& get_final_message() 
     {
         sync();
-        return _accumulated;
+        return _ready_buffer;
     }
 
     void printBuffer()
@@ -165,8 +168,11 @@ protected:
         std::ptrdiff_t n = pptr() - pbase();
         if (n > 0) 
         {
-            _accumulated.append(pbase(), n);
+            _ready_buffer.insert(_ready_buffer.end(),
+                                 std::make_move_iterator(_buffer.begin()),
+                                 std::make_move_iterator(_buffer.end()));
             
+            // _buffer is empty after the move. No copies made.
             // Reset vec ptrs to the beginning to overwrite
             setp(_buffer.data(), _buffer.data() + _buffer.size());
         }
@@ -183,7 +189,8 @@ class wglog::LogStreamProxy
     Severity _severity;
     const char* _file;
     int _line;
-    //Assuming char based logging for now
+    
+    //Assuming char based logging for now TODO: Make it templated.
     std::unique_ptr<wglog::internal::LogBufferOut<char>> _logbuf;
     std::unique_ptr<std::ostream> _internal_stream; //to init we use {}
 

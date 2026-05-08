@@ -26,13 +26,14 @@ wglog::LogStreamProxy::~LogStreamProxy()
 {
     //flush small buffer of ostream
     _internal_stream->flush();
-    const std::string& msg = _logbuf->get_final_message();
+    const std::vector<char>& msg = _logbuf->get_final_message();
+    const std::string glog_msg {msg.begin(), msg.end()};
 
     //TODO: Formatting to be added here
 
     if (!msg.empty()) 
     {
-        google::LogMessage(_file, _line, static_cast<google::LogSeverity>(_severity)).stream() << msg;
+        google::LogMessage(_file, _line, static_cast<google::LogSeverity>(_severity)).stream() << glog_msg;
     }
 }
 
