@@ -11,5 +11,7 @@ int main(int, char *argv[])
     WERR("System failed with error code: {}", 404); // String + 1 argument
     WWARN("User {} uploaded {} files", "Bob", 5);  // String + 2 arguments
 
+    fmt::println("THREAD ID: {}, TIME: {}", wglog::getThreadId(), wglog::time_now());
+
     return EXIT_SUCCESS;
 }
