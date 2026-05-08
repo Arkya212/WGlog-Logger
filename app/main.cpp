@@ -3,7 +3,7 @@
 int main(int, char *argv[])
 {
     configLogger::Config config(argv[0]);
-    config.log_dir = "/home/arkyalinux/projects/Wglog/build";
+    config.log_dir = "/home/arkyalinuxd/projects/Wglog/build";
     wglog::init(config);
 
     WLOG("Hello from WLog");
