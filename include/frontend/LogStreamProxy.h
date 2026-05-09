@@ -9,11 +9,12 @@
 #include <string>
 #include <memory>
 #include <string_view>
+#include "formatter/StrategyList.h"
 
 //Buffer internal to the istream logger
 namespace
 {
-    constexpr std::size_t BUFFER_SIZE = 1024*4; //4KB buffer as std cpp
+    constexpr std::size_t BUFFER_SIZE = 1024; //4KB buffer as std cpp
     constexpr std::size_t GLOG_MAX_SIZE = 28000;
 } // namespace
 
@@ -26,6 +27,8 @@ namespace wglog::internal
 namespace wglog
 {
     class LogStreamProxy;
+    class StrategyList;
+    class FormatStrategy;
 }
 
 //Default is char, T is a char ensured by traits class
@@ -94,6 +97,14 @@ public:
     std::vector<char_type>& get_final_message() 
     {
         sync();
+        std::cout << "\n READY BUFFER SIZE " << _ready_buffer.size() << "\n";
+        std::cout << "\n INPUT BUFFER SIZE " << _buffer.size() << "\n";
+        std::string t0;
+        for(auto ele: _buffer)
+        {
+            t0+=ele;
+        }
+        std::cout << "Prininting the _buffer"<< t0 << "\n";
         return _ready_buffer;
     }
 
@@ -194,6 +205,7 @@ class wglog::LogStreamProxy
     //Assuming char based logging for now TODO: Make it templated.
     std::unique_ptr<wglog::internal::LogBufferOut<char>> _logbuf;
     std::unique_ptr<std::ostream> _internal_stream; //to init we use {}
+    std::unique_ptr<wglog::StrategyList> _byte_array_formatter;
 
   public:
     explicit LogStreamProxy(Severity severity, 

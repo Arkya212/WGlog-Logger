@@ -1,0 +1,21 @@
+#include <vector>
+#include "formatter/FormatStrategy.h"
+#include <fmt/format.h>
+#include <string>
+
+namespace wglog
+{
+
+/*
+Formatting may lead to reallocation if buff size is not enough
+We ensured this by having a check in LogStreamProxy.h, so
+no additional copies need to be made here. Added additional err
+msg just in case.
+*/
+class FormatByteArrayStrategy : public FormatStrategy
+{
+  public:
+    void format(std::vector<char>& buff, std::string_view& msg) override;
+};
+
+}

@@ -2,6 +2,14 @@
 
 #include <memory>
 #include <fmt/core.h>
+#include "FormatStrategy.h"
+#include <vector>
+#include <string>
+
+namespace wglog
+{
+    class FormatStrategy;
+}
 
 namespace wglog
 {
@@ -9,14 +17,12 @@ namespace wglog
 class StrategyList
 {
   public:
-    explicit StrategyList(std::unique_ptr<FormatStrategy> &&strategy);
+    void set_strategy(std::unique_ptr<wglog::FormatStrategy> &&strategy);
 
-    void set_strategy(std::unique_ptr<FormatStrategy> &&strategy);
-
-    void formatThis() const;
+    void formatCharBuffer(std::vector<char>&, std::string_view&);
     
   private:
-    std::unique_ptr<FormatStrategy> strategy_;
+    std::unique_ptr<wglog::FormatStrategy> _strategy;
 };
 
 }
