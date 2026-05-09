@@ -1,6 +1,7 @@
 #include <glog/logging.h>
 #include "frontend/LogStreamProxy.h"
 #include "formatter/FormaterBase.h"
+#include <fmt/format.h>
 
 wglog::LogStreamProxy::LogStreamProxy(Severity sev, 
                                       const char* file, 
@@ -26,14 +27,39 @@ wglog::LogStreamProxy::~LogStreamProxy()
 {
     //flush small buffer of ostream
     _internal_stream->flush();
-    const std::vector<char>& msg = _logbuf->get_final_message();
-    const std::string glog_msg {msg.begin(), msg.end()};
+    std::vector<char>& _output_buffer = _logbuf->get_final_message();
+    std::string_view glog_msg {_output_buffer.data(), _output_buffer.size()};
+    _output_buffer.clear();
 
-    //TODO: Formatting to be added here
+    // std::cout << "BUFFER SIZE BEFORE FORMATTING: " << _output_buffer.size() << "\n";
+    // std::string temp;
+    // for(auto ch: _output_buffer)
+    // {
+    //     temp += ch;
+    // }
+    // std::cout << "BUFFER SIZE BEFORE FORMATTING: " << temp << "\n";
+    // std::cout << "BUFFER SIZE BEFORE FORMATTING: " << _output_buffer.size() << "\n";
+    
+    //Formatting to be added here
+    fmt::format_to(std::back_inserter(_output_buffer),
+                    "LOG_START | Data: {} | LOG_END", glog_msg);
 
-    if (!msg.empty()) 
+    // std::string temp2;
+    // for(auto ch: _output_buffer)
+    // {
+    //     temp2 += ch;
+    // }
+    // std::cout << "BUFFER SIZE AFTER FORMATTING: " << temp2 << "\n";
+    // std::cout << "BUFFER SIZE: " << _output_buffer.size() << "\n";
+
+    if(_output_buffer.size() < GLOG_MAX_SIZE)
     {
         google::LogMessage(_file, _line, static_cast<google::LogSeverity>(_severity)).stream() << glog_msg;
+    }
+    else
+    {
+        std::string temp = "Fuck you I am not logging this shit! ";
+        google::LogMessage(_file, _line, static_cast<google::LogSeverity>(_severity)).stream() << temp;
     }
 }
 

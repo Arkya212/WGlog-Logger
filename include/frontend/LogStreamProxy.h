@@ -86,11 +86,12 @@ public:
     {
         //setting put area
         _buffer.resize(BUFFER_SIZE);
-        _ready_buffer.resize(GLOG_MAX_SIZE);
+        _ready_buffer.reserve(GLOG_MAX_SIZE);
         setp(_buffer.data(), _buffer.data() + _buffer.size());
     }
 
-    const std::vector<char_type>& get_final_message() 
+    // Shouldn't be const bcz formatter needs to work now.
+    std::vector<char_type>& get_final_message() 
     {
         sync();
         return _ready_buffer;
