@@ -15,3 +15,15 @@ inline void log_formatted(Severity sev, const char* file, int line,
 }
 
 } // namespace wglog
+
+namespace wglog
+{
+
+class FormatStrategy
+{
+  public:
+    virtual ~FormatStrategy() = default;
+    virtual void format() = 0; //pure virtual
+};
+
+}

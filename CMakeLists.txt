@@ -94,11 +94,6 @@ install(
     LIBRARY DESTINATION lib
     RUNTIME DESTINATION bin)
 
-install(
-    TARGETS "WGlogConfigLib"
-    ARCHIVE DESTINATION lib
-    LIBRARY DESTINATION lib)
-
 # install(
 #     TARGETS "WGlogFrontendLib"
 #     ARCHIVE DESTINATION lib

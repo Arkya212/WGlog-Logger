@@ -1,3 +1,4 @@
+add_subdirectory(formatter)
 add_subdirectory(utils)
 add_subdirectory(config)
 add_subdirectory(frontend)
@@ -9,7 +10,8 @@ add_subdirectory(frontend)
 add_library(WGlogSrc INTERFACE)
 target_link_libraries(WGlogSrc INTERFACE WGlogConfigLib 
                                          WGlogFrontendLib
-                                         WGlogUtilsLib)
+                                         WGlogUtilsLib
+                                         WGlogFormatterLib)
 
 
 
