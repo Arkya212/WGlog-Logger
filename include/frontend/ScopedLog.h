@@ -11,7 +11,7 @@ class wglog::ScopedLog
 {
 public:
     explicit ScopedLog(std::string name);
-    ~ScopedLog();
+    virtual ~ScopedLog();
 
 private:
     std::string name_;

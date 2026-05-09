@@ -198,7 +198,7 @@ class wglog::LogStreamProxy
   public:
     explicit LogStreamProxy(Severity severity, 
                    const char* file, int line);
-    ~LogStreamProxy();
+    virtual ~LogStreamProxy();
 
     LogStreamProxy(const LogStreamProxy&) = delete;
     LogStreamProxy& operator=(const LogStreamProxy&) = delete;
