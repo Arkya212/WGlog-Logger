@@ -1,3 +1,4 @@
+add_subdirectory(utils)
 add_subdirectory(config)
 add_subdirectory(frontend)
 
@@ -7,7 +8,8 @@ add_subdirectory(frontend)
 # A wrapper library so 'app' only has to link one thing
 add_library(WGlogSrc INTERFACE)
 target_link_libraries(WGlogSrc INTERFACE WGlogConfigLib 
-                                         WGlogFrontendLib)
+                                         WGlogFrontendLib
+                                         WGlogUtilsLib)
 
 
 
