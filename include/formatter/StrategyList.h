@@ -2,7 +2,7 @@
 
 #include <memory>
 #include <fmt/core.h>
-#include "FormatStrategy.h"
+#include "PostFormatStrategy.h"
 #include <vector>
 #include <string>
 
