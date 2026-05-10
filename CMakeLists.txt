@@ -20,6 +20,9 @@ option(ENABLE_WARNINGS_AS_ERRORS "Enable to treat warnings as errors." OFF)
 option(ENABLE_TESTING "Enable a Unit Testing build." OFF)
 option(ENABLE_BENCHMARKING "Enable benchmarking the code." OFF)
 
+# Color Options for Glog: TODO: NEED TO MAKE IT WORK
+option(WGLOG_COLOR_ENABLED "Enable colored logging output" OFF)
+
 # option(ENABLE_SANITIZE_ADDR "Enable address sanitize." OFF)
 # option(ENABLE_SANITIZE_UNDEF "Enable undefined sanitize." OFF)
 # option(ENABLE_SANITIZE_LEAK "Enable leak sanitize (Gcc/Clang only)." OFF)
@@ -68,6 +71,7 @@ CPMAddPackage("gh:google/glog#v0.7.1")
 if(ENABLE_TESTING)
     CPMAddPackage("gh:google/googletest#v1.17.0")
     enable_testing()
+
     # add_subdirectory(${googletest_SOURCE_DIR} ${googletest_BINARY_DIR})
     add_subdirectory(tests)
 endif()
@@ -75,11 +79,11 @@ endif()
 if(ENABLE_BENCHMARKING)
     CPMAddPackage("gh:google/benchmark#v1.9.5")
     set(BENCHMARK_ENABLE_TESTING OFF CACHE BOOL "Disable benchmark's own tests" FORCE)
+
     # CPM already adds the subdir, so calling it twice with diff names is err
     # add_subdirectory(${benchmark_SOURCE_DIR} ${benchmark_BINARY_DIR})
     add_subdirectory(benchmarks)
 endif()
-
 
 # Project Directories
 add_subdirectory(configured)
@@ -95,6 +99,6 @@ install(
     RUNTIME DESTINATION bin)
 
 # install(
-#     TARGETS "WGlogFrontendLib"
-#     ARCHIVE DESTINATION lib
-#     LIBRARY DESTINATION lib)
+# TARGETS "WGlogFrontendLib"
+# ARCHIVE DESTINATION lib
+# LIBRARY DESTINATION lib)

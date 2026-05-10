@@ -6,6 +6,7 @@
 #include <vector>
 #include <type_traits>
 #include "config/ConfigLogger.h"
+#include "configured_files/config.h"
 
 /*
 https://wgml.pl/blog/formatting-user-defined-types-fmt#printing-out-a-custom-type
@@ -66,9 +67,7 @@ struct fmt::formatter<wglog::WglogVector<T>>
     template <typename FormatContext>
     auto format(const wglog::WglogVector<T>& vec, FormatContext& ctx) const 
     {
-        //Runtime Check
-        bool use_color = configLogger::Config{}.wglog_colored;
-        if (use_color) 
+        if (WGLOG_COLOR_ENABLED) 
         {
             return fmt::format_to(ctx.out(), "{}{}", 
                 fmt::styled("Vector: ", fmt::fg(fmt::color::yellow)),

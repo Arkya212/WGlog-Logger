@@ -3,3 +3,4 @@
 #include <string_view>
 
 static constexpr std::string_view WGLOG_DEFAULT = "@wglog@";
+static constexpr bool WGLOG_COLOR_ENABLED = true;

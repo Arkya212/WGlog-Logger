@@ -4,6 +4,7 @@
 #include <fmt/format.h>
 #include "config/ConfigLogger.h" 
 #include "config/LoggerFactory.h"
+#include "configured_files/config.h"
 
 //Formatter Template functions
 #include "VectorFormatter.h"
@@ -26,6 +27,13 @@ everything to std::string, ostream just breaks
 it into char and fills the char buffer.
 */
 
+/*
+WGLOG formatting will be enabled by default always. Instead
+of user setting this at runtime, we will give this config
+at compile time to switch the colors off. This will save
+the overhead of runtime checks in templates.
+*/
+
 namespace wglog {
 
 template <typename... Args>
@@ -34,14 +42,17 @@ inline void log_formatted(Severity sev, const char* file, int line,
 {
     wglog::LogStreamProxy proxy = wglog::Logger::getStream(sev, file, line);
 
-    // Use a lambda or a simple helper to ensure we aren't passing 
-    // "dangling" rvalues to make_format_args.
-    auto apply_and_format = [&](auto&&... processed_args) {
-        return fmt::vformat(format_str, fmt::make_format_args(processed_args...));
-    };
-
-    proxy << apply_and_format(prepare_args(std::forward<Args>(args))...);
+    if constexpr (WGLOG_COLOR_ENABLED)
+    {
+        proxy << fmt::format(fmt::runtime(format_str), prepare_args(std::forward<Args>(args))...);
+    }
+    else
+    {
+        proxy << fmt::format(format_str, std::forward<Args>(args)...);
+    }
 }
+
+
 
 
 //auto here for diff return types
