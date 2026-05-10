@@ -19,7 +19,7 @@ class StrategyList
   public:
     void set_strategy(std::unique_ptr<wglog::FormatStrategy> &&strategy);
 
-    void formatCharBuffer(std::vector<char>&, std::string_view&);
+    std::string_view formatCharBuffer(std::vector<char>&, std::string_view);
     
   private:
     std::unique_ptr<wglog::FormatStrategy> _strategy;

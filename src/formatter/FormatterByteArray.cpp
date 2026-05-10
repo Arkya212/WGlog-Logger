@@ -9,11 +9,10 @@ We ensured this by having a check in LogStreamProxy.h, so
 no additional copies need to be made here. Added additional err
 msg just in case.
 */
-void FormatByteArrayStrategy::format(std::vector<char>& buff, std::string_view& msg)
+std::string_view FormatByteArrayStrategy::format(std::vector<char>& buff, std::string_view input_msg)
 {
-    std::string_view input_msg = msg;
     std::size_t old_capacity = buff.capacity();
-    buff.clear(); // Doesn't change capacity
+    buff.clear(); // Doesn't change capacity but may reallocate
 
     fmt::format_to(std::back_inserter(buff), 
                 "WLOG_START | {} | WLOG_END", input_msg);
@@ -22,8 +21,7 @@ void FormatByteArrayStrategy::format(std::vector<char>& buff, std::string_view& 
     {
         fmt::println(stderr, "Please reduce string length, Internal Buff overflow happened after formatting. May Crash...");
     }
-    
-    msg = std::string_view{buff.data(), buff.size()};
+    return {buff.data(), buff.size()};
 }
 
 }

@@ -26,7 +26,7 @@ class FormatStrategy
     FormatStrategy(FormatStrategy&&) noexcept = default;
     FormatStrategy& operator=(FormatStrategy&&) noexcept = default;
 
-    virtual void format(std::vector<char>&, std::string_view&) = 0;
+    virtual std::string_view format(std::vector<char>&, std::string_view) = 0;
 };
 
 }

@@ -2,7 +2,7 @@
 #include <string>
 #include <fmt/format.h>
 #include "config/ConfigLogger.h" 
-#include "config/LoggerFactory.h" // Needed for Logger::getStream
+#include "config/LoggerFactory.h"
 
 namespace wglog
 {

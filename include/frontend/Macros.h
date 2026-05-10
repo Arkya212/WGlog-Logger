@@ -2,7 +2,7 @@
 
 #include "config/ConfigLogger.h" 
 #include "config/LoggerFactory.h"
-// #include "formatter/FormatBaseTemp.h"
+#include "formatter/FormatBaseTemp.h"
 
 /*
 There are 2 parts to the problem:
@@ -28,6 +28,7 @@ This Won't fill the buffer
 #define WDBG(...) \
     wglog::Logger::getStream(Severity::DEBUG, __FILE__, __LINE__)
 */
+/*
 //Called variadic Macros
 #define WLOG(...) \
     wglog::Logger::getStream(Severity::INFO, __FILE__, __LINE__) << __VA_ARGS__
@@ -41,7 +42,9 @@ This Won't fill the buffer
 #define WDBG(...) \
     wglog::Logger::getStream(Severity::DEBUG, __FILE__, __LINE__) << __VA_ARGS__
 
-/*
+*/
+
+
 //Called variadic Macros
 #define WLOG(...) \
     wglog::log_formatted(Severity::INFO, __FILE__, __LINE__, __VA_ARGS__)
@@ -54,6 +57,5 @@ This Won't fill the buffer
 
 #define WDBG(...) \
     wglog::log_formatted(Severity::DEBUG, __FILE__, __LINE__, __VA_ARGS__)
-*/
 
 

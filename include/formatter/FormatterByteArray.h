@@ -15,7 +15,7 @@ msg just in case.
 class FormatByteArrayStrategy : public FormatStrategy
 {
   public:
-    void format(std::vector<char>& buff, std::string_view& msg) override;
+    std::string_view format(std::vector<char>& buff, std::string_view msg) override;
 };
 
 }

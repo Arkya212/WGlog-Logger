@@ -97,14 +97,14 @@ public:
     std::vector<char_type>& get_final_message() 
     {
         sync();
-        std::cout << "\n READY BUFFER SIZE " << _ready_buffer.size() << "\n";
-        std::cout << "\n INPUT BUFFER SIZE " << _buffer.size() << "\n";
-        std::string t0;
-        for(auto ele: _buffer)
-        {
-            t0+=ele;
-        }
-        std::cout << "Prininting the _buffer"<< t0 << "\n";
+        // std::cout << "\n READY BUFFER SIZE " << _ready_buffer.size() << "\n";
+        // std::cout << "\n INPUT BUFFER SIZE " << _buffer.size() << "\n";
+        // std::string t0;
+        // for(auto ele: _buffer)
+        // {
+        //     t0+=ele;
+        // }
+        // std::cout << "Prininting the _buffer"<< t0 << "\n";
         return _ready_buffer;
     }
 
