@@ -19,32 +19,5 @@ target_include_directories(WGlogSrcLib PUBLIC "${CMAKE_SOURCE_DIR}/include")
 
 - If a.h is in inc/A/ and b.h is in inc/ then writing #include "b.h" will work. Compiler searches path like that.
 
+- Now, how to use CMake to enforce variables about paths: Make a configured/ and call configured_files() CMake function highlighting the name of auto generated file there. Then bind that as an Interface to Headers library to help cmake point to file to look for. Then just include #include<configured/filename> and use the variable directly.
 
-- Why using namespace classLogger doesn't work?
-- For singletons there are 3 ways to declare: Ref, pointer, Mayer's singleton
-- This error occurs because you are trying to initialize a static member variable directly inside the class definition, which is generally not allowed in C++ for "non-integral" types (like your custom class reference) unless they are constexpr
-- to access singleton objkect we alwats need to have stativ valraibels?
-
-- Namespace issues and Concept of Internal Linkage
-namespace {
-    template<class T, class CharT> class LogBuffer;
-}
-
-// later, outside the namespace
-template<class T, class CharT>
-class LogBuffer : public std::basic_streambuf<CharT> {
-    // definition
-};
-then you’ve actually declared two different classes:
-
-::(anonymous)::LogBuffer (inside the anonymous namespace, private to that file)
-
-::LogBuffer (global scope, visible everywhere)
-
-They are unrelated types. That’s why the compiler is confused.
-
-- Inheritance Issues.
-
-So if you inherit from std::basic_streambuf<CharT> using protected inheritance, then yes: all of its public and protected members become protected in your LogBuffer. That means you can still call pptr(), epptr(), etc. inside LogBuffer, but you cannot pass a LogBuffer* to std::ostream, because std::ostream expects a std::streambuf* and the conversion is blocked.
-
-That’s why your _internal_stream{&_logbuf} line fails unless you use public inheritance. With public inheritance, LogBuffer<char>* can be treated as a std::streambuf*, which is exactly what std::ostream needs.
