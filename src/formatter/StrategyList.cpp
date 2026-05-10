@@ -8,18 +8,18 @@ void StrategyList::set_strategy(std::unique_ptr<wglog::FormatStrategy> &&strateg
     _strategy = std::move(strategy);
 }
 
-void StrategyList::formatCharBuffer(std::vector<char>& buff, std::string_view& msg)
+std::string_view StrategyList::formatCharBuffer(std::vector<char>& buff, std::string_view msg)
 {
     if (_strategy)
     {
-        _strategy->format(buff, msg); //virtual dispatch happens here.
+        return _strategy->format(buff, msg); //virtual dispatch happens here.
     }
     else
     {
         fmt::println(stderr, "Format strategy missing, Can't format!");
     }
 
-    return;
+    return {};
 }
 
 }

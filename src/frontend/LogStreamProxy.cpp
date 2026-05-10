@@ -34,7 +34,7 @@ wglog::LogStreamProxy::~LogStreamProxy()
     // std::cout << "PRINTING BEFORE FORMATTING \n" << _output_buffer.size();
     // for(auto ele: _output_buffer) std::cout << ele << "\n";
     
-    //Formatting
+    //Post Formatting just before logging.
     std::string_view original_msg(_output_buffer.data(), _output_buffer.size());
     std::string_view glog_msg= _byte_array_formatter->formatCharBuffer(_output_buffer, original_msg);
 
