@@ -67,17 +67,17 @@ struct fmt::formatter<wglog::WglogVector<T>>
     template <typename FormatContext>
     auto format(const wglog::WglogVector<T>& vec, FormatContext& ctx) const 
     {
-        if (WGLOG_COLOR_ENABLED) 
-        {
-            return fmt::format_to(ctx.out(), "{}{}", 
-                fmt::styled("Vector: ", fmt::fg(fmt::color::yellow)),
-                fmt::styled(vec.data, fmt::fg(fmt::color::yellow)));
-        } 
-        else 
-        {
-            //defult fmt output
-            return fmt::format_to(ctx.out(), "Vector: {}", vec.data);
-        }    
+        auto out = ctx.out();
+        out = fmt::format_to(out, "{}", fmt::styled("Vector:", fmt::emphasis::bold));
+
+        const auto& internal_vec = vec.data; 
+        out = fmt::format_to(out, " [");
+        out = fmt::format_to(out, fmt::fg(fmt::color::yellow), "{}", 
+                            fmt::join(internal_vec.begin(), internal_vec.end(), ", "));
+        out = fmt::format_to(out, "]");
+
+        return out;
+
     }
 };
 
