@@ -7,6 +7,7 @@
 #include <vector>
 #include <map>
 #include <unordered_map>
+#include <utility>
 
 void write_gibberish_to_file(const std::string& filename, size_t length) {
     const std::string characters = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!@#$%^&*()";
@@ -44,6 +45,8 @@ int main(int, char *argv[])
     std::unordered_map<int, std::string> umap_test = {{1, "Geeks"},
               {2, "For"}, {3, "Geeks"}}; //triggers FMT
 
+    std::pair<int, int> p{1,2};
+
 
     WLOG("Hello from WLog {}", check);
     WLOG("Hello World");                        // Only string
@@ -53,6 +56,7 @@ int main(int, char *argv[])
     WERR("System failed with error code: {}", nested);
     WERR("System failed with error code: {}", map_test);
     WERR("System failed with error code: {}", umap_test);
+    WERR("System failed with error code: {}", p);
     WWARN("User {} uploaded {} files", "Bob", 5); 
     WWARN("User {} uploaded {} files", "Bob", check); 
     // write_gibberish_to_file("test_log.txt", 30000);

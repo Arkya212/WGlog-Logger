@@ -9,6 +9,7 @@
 //Formatter Template functions
 #include "VectorFormatter.h"
 #include "MapFormatter.h"
+#include "PairFormatter.h"
 
 namespace wglog
 {
@@ -74,6 +75,11 @@ auto prepare_args(T&& arg)
     else if constexpr (wglog::is_map_v<RawT>)
     {
         return wglog::WglogMap<RawT>{arg};
+    }
+
+    else if constexpr (wglog::IsPair<RawT>)
+    {
+        return wglog::WglogPair<RawT>{arg};
     }
 
     else

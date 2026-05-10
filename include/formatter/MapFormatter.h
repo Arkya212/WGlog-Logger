@@ -45,11 +45,11 @@ struct fmt::formatter<wglog::WglogMap<MapType>>
     auto format(const wglog::WglogMap<MapType>& wrapper, FormatContext& ctx) const 
     {
         auto out = ctx.out();
-        out = fmt::format_to(out, "{}\n", fmt::styled("Map Contents:", fmt::emphasis::bold));
+        out = fmt::format_to(out, "{}", fmt::styled("Map Contents:", fmt::emphasis::bold));
 
         for (const auto& [key, value] : wrapper.map_ref) 
         {
-            out = fmt::format_to(out, "  {} : {}\n", 
+            out = fmt::format_to(out, "  {} : {}", 
                 fmt::styled(key, fmt::fg(fmt::color::red)), 
                 fmt::styled(value, fmt::fg(fmt::color::green)));
         }
