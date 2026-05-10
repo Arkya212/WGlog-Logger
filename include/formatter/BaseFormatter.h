@@ -53,7 +53,7 @@ inline void log_formatted(Severity sev, const char* file, int line,
     }
     else
     {
-        proxy << fmt::format(format_str, std::forward<Args>(args)...);
+        proxy << fmt::format(fmt::runtime(format_str), std::forward<Args>(args)...);
     }
 }
 
