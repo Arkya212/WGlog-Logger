@@ -1,7 +1,8 @@
-set (LIBRARY_NAME "WGlogFormatterLib")
+set(LIBRARY_NAME "WGlogFormatterLib")
 
-add_library(${LIBRARY_NAME} 
-            STATIC  StrategyList.cpp)
+add_library(${LIBRARY_NAME}
+    STATIC  StrategyList.cpp
+            FormatterByteArray.cpp)
 
 target_link_libraries(
     "${LIBRARY_NAME}"
@@ -9,7 +10,7 @@ target_link_libraries(
             glog::glog)
 
 target_link_libraries(
-    "${LIBRARY_NAME}"    
+    "${LIBRARY_NAME}"
     PUBLIC WGlogHeaders
 )
 
@@ -30,4 +31,3 @@ if(${ENABLE_LTO})
         ENABLE
         ON)
 endif()
-

@@ -2,26 +2,24 @@
 
 namespace wglog
 {
-    StrategyList(std::unique_ptr<FormatStrategy> &&strategy = {}) : strategy_(std::move(strategy))
-    {
 
+void StrategyList::set_strategy(std::unique_ptr<wglog::FormatStrategy> &&strategy)
+{
+    _strategy = std::move(strategy);
+}
+
+void StrategyList::formatCharBuffer(std::vector<char>& buff, std::string_view& msg)
+{
+    if (_strategy)
+    {
+        _strategy->format(buff, msg); //virtual dispatch happens here.
+    }
+    else
+    {
+        fmt::println(stderr, "Format strategy missing, Can't format!");
     }
 
-    void set_strategy(std::unique_ptr<FormatStrategy> &&strategy)
-    {
-        strategy_ = std::move(strategy);
-    }
-
-    void formatThis() const
-    {
-        if (strategy_) 
-        {
-            std::string result = strategy_->format();
-        } 
-        else 
-        {
-            fmt::println(stderr, "Format strategy missing, Can't format!");
-        }
-    }
+    return;
+}
 
 }

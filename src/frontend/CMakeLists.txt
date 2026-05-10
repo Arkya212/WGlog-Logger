@@ -12,6 +12,7 @@ target_link_libraries(
 target_link_libraries(
     "${LIBRARY_NAME}"    
     PUBLIC WGlogHeaders
+           WGlogFormatterLib
 )
 
 if(${ENABLE_WARNINGS})
