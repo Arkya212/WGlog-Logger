@@ -8,6 +8,7 @@
 
 //Formatter Template functions
 #include "VectorFormatter.h"
+#include "MapFormatter.h"
 
 namespace wglog
 {
@@ -33,7 +34,10 @@ of user setting this at runtime, we will give this config
 at compile time to switch the colors off. This will save
 the overhead of runtime checks in templates.
 */
-
+/*
+format_str is passed to a func which accepts consteval, but while
+while writing prepare_args, it changes its type... TODO: Complete
+*/
 namespace wglog {
 
 template <typename... Args>
@@ -64,7 +68,12 @@ auto prepare_args(T&& arg)
     using RawT = std::decay_t<T>; //to strip T from const and ref prefixes
     if constexpr (wglog::is_vector_v<RawT>) //defined in vector formatter
     {
-        return WglogVector<RawT>{arg};
+        return wglog::WglogVector<RawT>{arg};
+    }
+
+    else if constexpr (wglog::is_map_v<RawT>)
+    {
+        return wglog::WglogMap<RawT>{arg};
     }
 
     else

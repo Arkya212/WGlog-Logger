@@ -5,6 +5,8 @@
 #include <random>
 #include <string>
 #include <vector>
+#include <map>
+#include <unordered_map>
 
 void write_gibberish_to_file(const std::string& filename, size_t length) {
     const std::string characters = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!@#$%^&*()";
@@ -36,13 +38,21 @@ int main(int, char *argv[])
     const std::vector<std::string> str {"Hi", "What", "A", "Check"};
     std::vector<std::vector<int>> nested {{1, 2}, {3, 4, 5}, {6}};
     std::vector<std::vector<std::string>> nested_str {{"Hello", "World"}, {"Foo", "Bar", "Baz"}, {"Test"}};
+    std::map<int, std::string> map_test = {{1, "Geeks"},
+              {2, "For"}, {3, "Geeks"}};
+
+    std::unordered_map<int, std::string> umap_test = {{1, "Geeks"},
+              {2, "For"}, {3, "Geeks"}}; //triggers FMT
+
+
     WLOG("Hello from WLog {}", check);
     WLOG("Hello World");                        // Only string
     WERR("System failed with error code: {}", 404);
     WERR("System failed with error code: {}", check); 
     WERR("System failed with error code: {}", str);
     WERR("System failed with error code: {}", nested);
-    WERR("System failed with error code: {}", nested_str);
+    WERR("System failed with error code: {}", map_test);
+    WERR("System failed with error code: {}", umap_test);
     WWARN("User {} uploaded {} files", "Bob", 5); 
     WWARN("User {} uploaded {} files", "Bob", check); 
     // write_gibberish_to_file("test_log.txt", 30000);
