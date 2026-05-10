@@ -1,7 +1,7 @@
 #include <wglog/logger.h>
 
 #include <iostream>
-#include <fstream> // Fixes the "incomplete type" error
+#include <fstream> 
 #include <random>
 #include <string>
 
@@ -38,11 +38,11 @@ int main(int, char *argv[])
     WLOG("Hello World");                        // Only string
     WERR("System failed with error code: {}", 404); // String + 1 argument
     WWARN("User {} uploaded {} files", "Bob", 5);  // String + 2 arguments
-    write_gibberish_to_file("test_log.txt", 30000);
+    // write_gibberish_to_file("test_log.txt", 30000);
 
     // WLOG(str);
 
-    fmt::println("THREAD ID: {}, TIME: {}", wglog::getThreadId(), wglog::time_now());
+    // fmt::println("THREAD ID: {}, TIME: {}", wglog::getThreadId(), wglog::time_now());
 
     return EXIT_SUCCESS;
 }

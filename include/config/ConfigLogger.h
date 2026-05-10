@@ -51,6 +51,8 @@ struct configLogger::Config
         cmd_obj._argv = argv;
     }
 
+    virtual ~Config() = default;
+
     Config(const Config&) = delete;
     Config& operator=(const Config&) = delete;
 

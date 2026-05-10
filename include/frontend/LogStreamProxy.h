@@ -14,7 +14,7 @@
 //Buffer internal to the istream logger
 namespace
 {
-    constexpr std::size_t BUFFER_SIZE = 1024; //4KB buffer as std cpp
+    constexpr std::size_t BUFFER_SIZE = 1024*4; //4KB buffer as std cpp
     constexpr std::size_t GLOG_MAX_SIZE = 28000;
 } // namespace
 
