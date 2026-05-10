@@ -2,7 +2,7 @@
 
 #include "config/ConfigLogger.h" 
 #include "config/LoggerFactory.h"
-#include "formatter/FormatBaseTemp.h"
+#include "formatter/BaseFormatter.h"
 
 /*
 There are 2 parts to the problem:

@@ -51,6 +51,8 @@ struct configLogger::Config
         cmd_obj._argv = argv;
     }
 
+    Config() {} //defualt ctor for formatting
+
     virtual ~Config() = default;
 
     Config(const Config&) = delete;
@@ -71,7 +73,8 @@ struct configLogger::Config
 
     std::string log_dir = "/tmp";
     bool log_to_stderr = false;
-    bool colored = false;
+    bool colored = false; //for glog
+    bool wglog_colored = true; //for using default color scheme
     // INFO=0 is default in glog
     Severity min_level = Severity::INFO;
 };
