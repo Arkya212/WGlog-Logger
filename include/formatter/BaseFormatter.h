@@ -72,7 +72,7 @@ auto prepare_args(T&& arg)
         return wglog::WglogVector<RawT>{std::forward<T>(arg)};
     }
 
-    else if constexpr (wglog::is_map_v<RawT>)
+    else if constexpr (wglog::IsMap<RawT>)
     {
         return wglog::WglogMap<RawT>{std::forward<T>(arg)};
     }

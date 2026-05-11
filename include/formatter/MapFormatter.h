@@ -8,6 +8,28 @@
 #include "config/ConfigLogger.h"
 #include "configured_files/config.h"
 
+/*
+Error Observed:
+E20260511 18:49:17.311132 140163034521152 main.cpp:193] WLOG_START | User Alice uploaded files Vector: [1, 2, 3] with metadata Map Contents:  1 : one  2 : two  35;000;000m300;128;000mthree | WLOG_END
+
+This Memory Leak Happens Because the lvalue
+WERR(
+        "User {} uploaded files {} with metadata {}",
+        "Alice",
+        v1,
+        ordered_map
+    );
+std::map<int, std::string> ordered_map {
+        {1, "one"},
+        {2, "two"},
+        {3, "three"}
+    };
+    
+While std::decay_t<MapType> correctly makes the map itself an owned object, it does not fix the elements inside. If your map is a std::map<const char*, std::string_view>, those pointers/views still point to temporary memory that is destroyed before the log is printed.
+
+To fix this, you must ensure the map's key and value types are also decayed to owned values.
+*/
+
 namespace wglog
 {
 
@@ -22,9 +44,19 @@ struct is_map<std::map<Key, Value, Compare, Alloc>> : std::true_type {};
 template <typename T> 
 inline constexpr bool is_map_v = is_map<T>::value; //created an alias.
 
+//Concept
+template<typename T>
+concept IsMap = requires(T t)
+{
+    typename T::key_type;
+    typename T::mapped_type; //Member Type as per cppref. It is T itself
+    typename T::key_compare;
+    typename T::allocator_type;
+};
+
 //This wrapper owns T
 // T is given a condition by is_map trait type.
-template <typename MapType>
+template <IsMap MapType>
 struct WglogMap 
 {
     using OwnType = std::decay_t<MapType>;
