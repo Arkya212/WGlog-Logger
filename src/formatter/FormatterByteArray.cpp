@@ -15,7 +15,7 @@ std::string_view FormatByteArrayStrategy::format(std::vector<char>& buff, std::s
     buff.clear(); // Doesn't change capacity but may reallocate
 
     fmt::format_to(std::back_inserter(buff), 
-                "WLOG_START | {} | WLOG_END", input_msg);
+                "WLOG_START | {} | WLOG_END", input_msg); //TODO: Change this WLOG to WINFO, WFATAL depeding on severity
 
     if(old_capacity != buff.capacity())
     {
