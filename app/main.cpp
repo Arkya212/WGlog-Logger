@@ -158,7 +158,7 @@ void test_logs()
     );
 
     std::cout << "************MAP is NORMAL***************" << "\n";
-    //Fail 3
+    //Fail 3 : Solved
     WERR(
         "Temporary pair: {}",
         std::make_pair(999, "temporary")
