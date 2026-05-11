@@ -10,13 +10,22 @@ namespace configLogger
     struct CmdLineArgsSingleton;
 }
 
+/*
+Glog Supports 4 Logging Levels:
+INFO (0): Informational messages.
+WARNING (1): Warning messages.
+ERROR (2): Error messages.
+FATAL (3): Fatal messages that log the error and then terminate the program
+
+VLOG is supported as verbose logging but its INFO only.
+*/
+
 enum class Severity
 {
     INFO,
     WARNING,
     ERROR,
     FATAL,
-    DEBUG,
     COUNT
 };
 

@@ -14,9 +14,9 @@ There are 2 parts to the problem:
 This Won't fill the buffer
 - the getstream() simply makes the object of LogStreamProxy and returns
 - The stream operator is Never used to fill it!!!
-- We need to capture ... using variable length arguments
+- We need to capture ... using variable length arguments. Can be done using __VA_ARGS__ or through templates
 
-#define WLOG(...) \
+#define WINFO(...) \
     wglog::Logger::getStream(Severity::INFO, __FILE__, __LINE__)
 
 #define WERR(...) \
@@ -26,36 +26,22 @@ This Won't fill the buffer
     wglog::Logger::getStream(Severity::WARNING, __FILE__, __LINE__)
 
 #define WDBG(...) \
-    wglog::Logger::getStream(Severity::DEBUG, __FILE__, __LINE__)
-*/
-/*
-//Called variadic Macros
-#define WLOG(...) \
-    wglog::Logger::getStream(Severity::INFO, __FILE__, __LINE__) << __VA_ARGS__
-
-#define WERR(...) \
-    wglog::Logger::getStream(Severity::ERROR, __FILE__, __LINE__) << __VA_ARGS__
-
-#define WWARN(...) \
-    wglog::Logger::getStream(Severity::WARNING, __FILE__, __LINE__) << __VA_ARGS__
-
-#define WDBG(...) \
-    wglog::Logger::getStream(Severity::DEBUG, __FILE__, __LINE__) << __VA_ARGS__
-
+    wglog::Logger::getStream(Severity::FATAL, __FILE__, __LINE__)
 */
 
 
+
 //Called variadic Macros
-#define WLOG(...) \
+#define WINFO(...) \
     wglog::log_formatted(Severity::INFO, __FILE__, __LINE__, __VA_ARGS__)
-
-#define WERR(...) \
-    wglog::log_formatted(Severity::ERROR, __FILE__, __LINE__, __VA_ARGS__)
 
 #define WWARN(...) \
     wglog::log_formatted(Severity::WARNING, __FILE__, __LINE__, __VA_ARGS__)
 
-#define WDBG(...) \
-    wglog::log_formatted(Severity::DEBUG, __FILE__, __LINE__, __VA_ARGS__)
+#define WERR(...) \
+    wglog::log_formatted(Severity::ERROR, __FILE__, __LINE__, __VA_ARGS__)
+
+#define WFATAL(...) \
+    wglog::log_formatted(Severity::FATAL, __FILE__, __LINE__, __VA_ARGS__)
 
 

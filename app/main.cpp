@@ -98,12 +98,13 @@ void test_logs()
     // LVALUE TESTS
     // -----------------------------------------------------
 
-    WLOG("Vector lvalue: {}", v1);
-    WLOG("Nested vector lvalue: {}", nested1);
-    WLOG("Map lvalue: {}", ordered_map);
-    WLOG("Pair lvalue: {}", p1);
-    WLOG("String lvalue: {}", s1);
+    WINFO("Vector lvalue: {}", v1);
+    WINFO("Nested vector lvalue: {}", nested1);
+    WINFO("Map lvalue: {}", ordered_map);
+    WINFO("Pair lvalue: {}", p1);
+    WINFO("String lvalue: {}", s1);
 
+    //ERR coming as Warning and vice versa
     WERR("Vector<string>: {}", v2);
     WERR("unordered_map: {}", unordered1);
     WERR("map<vector>: {}", map_vec);
@@ -127,18 +128,20 @@ void test_logs()
     to data which is rvalue, so, T& data is detroyed and later
     format tries to access it leading to crash.
     */
-    WDBG("Temporary vector: {}", std::vector<int>{7, 8, 9});
+    WERR("Temporary vector: {}", std::vector<int>{7, 8, 9});
     std::cout << "Everything is NORMAL" << "\n";
 
-    WDBG(
+    WERR(
         "Temporary nested vector: {}",
         std::vector<std::vector<int>>{
             {1, 2},
             {3, 4}
         }
     );
+    std::cout << "Everything is NORMAL" << "\n";
 
-    WDBG(
+    //Fail 2 : Solved
+    WERR(
         "Temporary map: {}",
         std::map<int, std::string>{
             {100, "hundred"},
@@ -146,7 +149,7 @@ void test_logs()
         }
     );
 
-    WDBG(
+    WERR(
         "Temporary unordered_map: {}",
         std::unordered_map<int, std::string>{
             {11, "eleven"},
@@ -154,12 +157,15 @@ void test_logs()
         }
     );
 
-    WDBG(
+    std::cout << "************MAP is NORMAL***************" << "\n";
+    //Fail 3
+    WERR(
         "Temporary pair: {}",
         std::make_pair(999, "temporary")
     );
 
-    WDBG(
+    std::cout << "************MAP is NORMAL***************" << "\n";
+    WERR(
         "Temporary nested pair: {}",
         std::make_pair(
             std::make_pair(1, 2),
@@ -167,7 +173,7 @@ void test_logs()
         )
     );
 
-    WDBG(
+    WERR(
         "Temporary vector<pair>: {}",
         std::vector<std::pair<int, int>>{
             {5, 6},
@@ -175,7 +181,7 @@ void test_logs()
         }
     );
 
-    WDBG(
+    WERR(
         "Temporary string: {}",
         std::string("rvalue string")
     );
@@ -184,7 +190,7 @@ void test_logs()
     // MIXED FORMAT TESTS
     // -----------------------------------------------------
 
-    WLOG(
+    WERR(
         "User {} uploaded files {} with metadata {}",
         "Alice",
         v1,
@@ -203,7 +209,8 @@ void test_logs()
         nested2
     );
 
-    WDBG(
+    
+    WFATAL(
         "Everything together: {} {} {} {}",
         p2,
         v1,
@@ -219,7 +226,7 @@ void test_logs()
     std::map<int, int> empty_map;
     std::unordered_map<int, int> empty_umap;
 
-    WLOG("Empty vector: {}", empty_vec);
+    WINFO("Empty vector: {}", empty_vec);
     WERR("Empty map: {}", empty_map);
     WWARN("Empty unordered_map: {}", empty_umap);
 
@@ -229,34 +236,34 @@ void test_logs()
 
     std::vector<int> move_vec {100, 200, 300};
 
-    WDBG("Moved vector: {}", std::move(move_vec));
+    WFATAL("Moved vector: {}", std::move(move_vec));
 
     std::string move_str = "Move me";
 
-    WDBG("Moved string: {}", std::move(move_str));
+    WFATAL("Moved string: {}", std::move(move_str));
 
-    // // -----------------------------------------------------
-    // // LARGE NESTING TEST
-    // // -----------------------------------------------------
+    // -----------------------------------------------------
+    // LARGE NESTING TEST
+    // -----------------------------------------------------
 
-    // std::map<int,
-    //     std::vector<std::pair<std::string, int>>> deep {
-    //     {
-    //         1,
-    //         {
-    //             {"A", 10},
-    //             {"B", 20}
-    //         }
-    //     },
-    //     {
-    //         2,
-    //         {
-    //             {"C", 30}
-    //         }
-    //     }
-    // };
+    std::map<int,
+        std::vector<std::pair<std::string, int>>> deep {
+        {
+            1,
+            {
+                {"A", 10},
+                {"B", 20}
+            }
+        },
+        {
+            2,
+            {
+                {"C", 30}
+            }
+        }
+    };
 
-    // WLOG("Deep nested structure: {}", deep);
+    WINFO("Deep nested structure: {}", deep);
 }
 
 int main(int, char* argv[])
