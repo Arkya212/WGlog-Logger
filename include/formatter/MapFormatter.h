@@ -27,7 +27,11 @@ inline constexpr bool is_map_v = is_map<T>::value; //created an alias.
 template <typename MapType>
 struct WglogMap 
 {
-    const MapType& map_ref; //ref to orig map
+    using OwnType = std::decay_t<MapType>;
+    OwnType map_data; 
+
+    template<typename U>
+    explicit WglogMap(U&& v) : map_data(std::forward<U>(v)) {}
 };
 
 }
@@ -47,7 +51,7 @@ struct fmt::formatter<wglog::WglogMap<MapType>>
         auto out = ctx.out();
         out = fmt::format_to(out, "{}", fmt::styled("Map Contents:", fmt::emphasis::bold));
 
-        for (const auto& [key, value] : wrapper.map_ref) 
+        for (const auto& [key, value] : wrapper.map_data) 
         {
             out = fmt::format_to(out, "  {} : {}", 
                 fmt::styled(key, fmt::fg(fmt::color::red)), 

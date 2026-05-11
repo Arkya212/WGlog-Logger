@@ -69,17 +69,17 @@ auto prepare_args(T&& arg)
     using RawT = std::decay_t<T>; //to strip T from const and ref prefixes
     if constexpr (wglog::is_vector_v<RawT>) //defined in vector formatter
     {
-        return wglog::WglogVector<RawT>{arg};
+        return wglog::WglogVector<RawT>{std::forward<T>(arg)};
     }
 
     else if constexpr (wglog::is_map_v<RawT>)
     {
-        return wglog::WglogMap<RawT>{arg};
+        return wglog::WglogMap<RawT>{std::forward<T>(arg)};
     }
 
     else if constexpr (wglog::IsPair<RawT>)
     {
-        return wglog::WglogPair<RawT>{arg};
+        return wglog::WglogPair<RawT>{std::forward<T>(arg)};
     }
 
     else

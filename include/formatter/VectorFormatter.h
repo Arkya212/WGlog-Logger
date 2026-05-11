@@ -45,12 +45,29 @@ struct is_vector<std::vector<T>> : std::true_type {};
 template <typename T> 
 inline constexpr bool is_vector_v = is_vector<T>::value;
 
+/*
+Reference Collapse rule: When a universal ref T&& gets an rvalue,
+the type is resolved as a ref. So, inside T data is actually
+vector<T>& data. Rvalue destroyed and ref is dangling causing a fault.
+
+Fix, we create decay_t and store data there. This will strip & and &&
+from T and store pure data.
+*/
 //This wrapper owns T
 // T is given a condition by is_vector trait type.
 template<typename T>
 struct WglogVector 
 { 
-    const T& data; 
+    using OwnType = std::decay_t<T>; 
+    OwnType data;
+
+    // The constructor takes the universal ref and moves(for rvalue)/copies(for lvalues) it into 'data'
+    template<typename U>
+    explicit WglogVector(U&& v) : data(std::forward<U>(v)) {}
+
+    //Crashing
+    // explicit WglogVector(T&& v) : data(std::move(v)) {}
+    // explicit WglogVector(const T& v) : data(v) {}
 };
 
 }

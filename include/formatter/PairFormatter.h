@@ -25,8 +25,14 @@ concept IsPair = requires(T t) {
 template <IsPair PairType>
 struct WglogPair 
 {
-    const PairType& pair_ref; //ref to orig map
-    WglogPair(const PairType& p) : pair_ref(p) {}
+    using FirstType = std::decay_t<typename PairType::first_type>;
+    using SecondType = std::decay_t<typename PairType::second_type>;
+    using OwnType = std::pair<FirstType, SecondType>;
+
+    OwnType pair_data; 
+    
+    template<typename U>
+    explicit WglogPair(U&& v) : pair_data(std::forward<U>(v)) {}
 };
 
 }
@@ -44,7 +50,7 @@ struct fmt::formatter<wglog::WglogPair<PairType>>
     auto format(const wglog::WglogPair<PairType>& pair, FormatContext& ctx) const 
     {
         auto out = ctx.out();
-        const auto& [key, value] = pair.pair_ref;
+        const auto& [key, value] = pair.pair_data;
 
         out = fmt::format_to(out, "{}", fmt::styled("Pair:", fmt::emphasis::bold));
 
