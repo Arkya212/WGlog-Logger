@@ -210,7 +210,7 @@ void test_logs()
     );
 
     
-    WFATAL(
+    WERR(
         "Everything together: {} {} {} {}",
         p2,
         v1,
@@ -236,11 +236,11 @@ void test_logs()
 
     std::vector<int> move_vec {100, 200, 300};
 
-    WFATAL("Moved vector: {}", std::move(move_vec));
+    WERR("Moved vector: {}", std::move(move_vec));
 
     std::string move_str = "Move me";
 
-    WFATAL("Moved string: {}", std::move(move_str));
+    WERR("Moved string: {}", std::move(move_str));
 
     // -----------------------------------------------------
     // LARGE NESTING TEST

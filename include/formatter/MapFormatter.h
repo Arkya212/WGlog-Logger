@@ -45,14 +45,28 @@ template <typename T>
 inline constexpr bool is_map_v = is_map<T>::value; //created an alias.
 
 //Concept
+/*
+Types can be seen in Member type section in cppref
+for diff containers. std::same_as compares two types
+std::same_as(A,B) and returns true/false.
+
+There are grouped types like value_type which is pair
+of key,T. So, we can remove one type comparison.
+
+To extend to unordered_map, we thus use the subset
+of properties to match. We remove key_compare.
+
+B/w std::map and std::unordered_map, 4 things are common
+key_type, mapped_type, value_type, allocator_type
+*/
 template<typename T>
 concept IsMap = requires(T t)
 {
     typename T::key_type;
     typename T::mapped_type; //Member Type as per cppref. It is T itself
-    typename T::key_compare;
+    typename T::value_type;
     typename T::allocator_type;
-};
+} && std::same_as<typename T::value_type, std::pair<const typename T::key_type, typename T::mapped_type>>;
 
 //This wrapper owns T
 // T is given a condition by is_map trait type.
