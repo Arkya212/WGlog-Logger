@@ -1,6 +1,6 @@
 #include <glog/logging.h>
 #include "frontend/LogStreamProxy.h"
-#include "formatter/FormatStrategy.h"
+#include "formatter/PostFormatStrategy.h"
 #include "formatter/FormatterByteArray.h"
 
 wglog::LogStreamProxy::LogStreamProxy(Severity sev, 
