@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <iostream>
 #include "configured_files/config.h"
+#include "formatter/FileOutputFormatter.h"
 
 namespace fs = std::filesystem;
 
@@ -56,6 +57,9 @@ namespace wglog
 
         //Making shared pointer CmdLineSingleton so that the function can use this.
         google::InitGoogleLogging(obj._argv);
+        
+        //Adding Custom Sink
+        google::AddLogSink(&cfg.wglog_sink);
     }
 
     void validateConfig(configLogger::Config& cfg)

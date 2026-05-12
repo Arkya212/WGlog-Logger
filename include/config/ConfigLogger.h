@@ -1,13 +1,20 @@
 #pragma once
 
 #include "common_includes.h"
+#include <glog/logging.h>
 #include <fmt/core.h>
 #include <memory>
+#include "formatter/FileOutputFormatter.h"
 
 namespace configLogger
 {
     struct Config;
     struct CmdLineArgsSingleton;
+}
+
+namespace wglog
+{
+    struct WglogSink;
 }
 
 /*
@@ -28,6 +35,11 @@ enum class Severity
     FATAL,
     COUNT
 };
+
+
+/*
+In glog, the library stores a raw pointer to your LogSink. If your WglogSink object goes out of scope (for example, at the end of main) while glog is still active, the library might try to call send on a deleted object, leading to a crash
+*/
 
 //TODO: Use Mayor's Singleton pattern    to inject this Behaviour in every class.
 // Making it shared for other functions of glog that might need argv
@@ -70,14 +82,10 @@ struct configLogger::Config
     Config(Config&&) noexcept;
     Config& operator=(Config&&) noexcept = default;
 
-    static std::unique_ptr<Config> cfg_obj;
-    std::unique_ptr<Config> getInstance()
+    static Config& getInstance()
     {
-        if(cfg_obj==nullptr)
-            return std::make_unique<Config>(cmd_obj._argv);
-        
-        fmt::println(stderr, "Cannot change Logging Config multiple times!!!");
-        return std::move(cfg_obj);
+        static Config cfg_obj_instance = cmd_obj._argv;
+        return cfg_obj_instance;
     }
 
     std::string log_dir = "/tmp";
@@ -85,5 +93,6 @@ struct configLogger::Config
     bool colored = false; //for glog
     // INFO=0 is default in glog
     Severity min_level = Severity::INFO;
+    wglog::WglogSink wglog_sink;
 };
 

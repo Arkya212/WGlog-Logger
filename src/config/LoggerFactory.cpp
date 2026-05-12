@@ -11,6 +11,11 @@ void wglog::Logger::init(configLogger::Config& cfg)
     wglog::init(cfg);
 }
 
+wglog::Logger::~Logger()
+{
+    google::RemoveLogSink(&(configLogger::Config::getInstance().wglog_sink));
+}
+
 // Factory to create the proxy
 wglog::LogStreamProxy 
 wglog::Logger::

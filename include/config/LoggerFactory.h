@@ -16,6 +16,7 @@ class Logger : public LogStreamProxy, public configLogger::Config
     configLogger::Config _config;
 
   public:
+    virtual ~Logger();
     static void init(configLogger::Config& cfg);
     static LogStreamProxy getStream(Severity severity,
                                     const char* file, 

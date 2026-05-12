@@ -2,7 +2,8 @@ set(LIBRARY_NAME "WGlogFormatterLib")
 
 add_library(${LIBRARY_NAME}
     STATIC  StrategyList.cpp
-            FormatterByteArray.cpp)
+            FormatterByteArray.cpp
+            FileOutputFormatter.cpp)
 
 target_link_libraries(
     "${LIBRARY_NAME}"
