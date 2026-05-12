@@ -180,9 +180,16 @@ protected:
         std::ptrdiff_t n = pptr() - pbase();
         if (n > 0) 
         {
-            _ready_buffer.insert(_ready_buffer.end(),
-                                 std::make_move_iterator(_buffer.begin()),
-                                 std::make_move_iterator(_buffer.end()));
+
+            _ready_buffer.insert(
+                _ready_buffer.end(),
+                std::make_move_iterator(pbase()),
+                std::make_move_iterator(pptr())
+            );
+            //Creating lot of ^@ bcz of mov at the end.
+            // _ready_buffer.insert(_ready_buffer.end(),
+                                //  std::make_move_iterator(_buffer.begin()),
+                                //  std::make_move_iterator(_buffer.end()));
             
             // _buffer is empty after the move. No copies made.
             // Reset vec ptrs to the beginning to overwrite
