@@ -54,9 +54,10 @@ struct fmt::formatter<wglog::WglogPair<PairType>>
 
         out = fmt::format_to(out, "{}", fmt::styled("Pair:", fmt::emphasis::bold));
 
-        out = fmt::format_to(out, "  {} : {}", 
-            fmt::styled(key, fmt::fg(fmt::color::white)), 
-            fmt::styled(value, fmt::fg(fmt::color::cyan)));
+        // out = fmt::format_to(out, "  {} : {}", 
+            // fmt::styled(key, fmt::fg(fmt::color::white)), 
+            // fmt::styled(value, fmt::fg(fmt::color::cyan)));
+        out = fmt::format_to(out, "  {} : {}", key, value);
 
         return out;
     }

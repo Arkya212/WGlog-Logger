@@ -88,10 +88,12 @@ struct fmt::formatter<wglog::WglogVector<T>>
         out = fmt::format_to(out, "{}", fmt::styled("Vector:", fmt::emphasis::bold));
 
         const auto& internal_vec = vec.data; 
-        out = fmt::format_to(out, " [");
-        out = fmt::format_to(out, fmt::fg(fmt::color::yellow), "{}", 
+        out = fmt::format_to(out, " {{");
+        out = fmt::format_to(out, "{}", 
                             fmt::join(internal_vec.begin(), internal_vec.end(), ", "));
-        out = fmt::format_to(out, "]");
+        // out = fmt::format_to(out, fmt::fg(fmt::color::yellow), "{}", 
+        //                     fmt::join(internal_vec.begin(), internal_vec.end(), ", "));
+        out = fmt::format_to(out, "}}");
 
         return out;
 

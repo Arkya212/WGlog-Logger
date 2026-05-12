@@ -100,8 +100,11 @@ struct fmt::formatter<wglog::WglogMap<MapType>>
         for (const auto& [key, value] : wrapper.map_data) 
         {
             out = fmt::format_to(out, "  {} : {}", 
-                fmt::styled(key, fmt::fg(fmt::color::red)), 
-                fmt::styled(value, fmt::fg(fmt::color::green)));
+                key, 
+                value);
+            // out = fmt::format_to(out, "  {} : {}", 
+            //     fmt::styled(key, fmt::fg(fmt::color::red)), 
+            //     fmt::styled(value, fmt::fg(fmt::color::green)));
         }
         return out;
     }
