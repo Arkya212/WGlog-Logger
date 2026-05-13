@@ -47,6 +47,9 @@ namespace wglog
             return;
         }
 
+        //Checking if the Sink is a Terminal that Supports ANSI
+        // OR a normal text file
+
         wglog::validateConfig(cfg);
         std::string fp = createDefaultLogDir(cfg);
 
