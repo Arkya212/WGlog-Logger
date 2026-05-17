@@ -78,6 +78,15 @@ void restoreSeverityColor(std::string& msg,
     }
 }
 
+/*
+TODO:
+Please Make this Clean by using strategy pattern
+or other things, that have been setup.
+We can add WGLOG START/END Markers and then,
+formattings, and other things that needs to be
+done with the Ostream buffer before sending it
+to the Colored terminal. This needs to be designed
+*/
 void wglog::WglogSink::send(google::LogSeverity severity,
                             const char* /*full_filename*/,
                             const char* base_filename,
