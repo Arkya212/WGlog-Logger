@@ -1,4 +1,5 @@
 #include "formatter/FileOutputFormatter.h"
+#include <iostream>
 
 namespace wglog
 {
@@ -120,23 +121,84 @@ void wglog::WglogSink::send(google::LogSeverity severity,
             break;
     }
 
-    std::string colored_line = fmt::format(
-        fg(text_color),
+    std::string raw_line = fmt::format(
         "{} {:02}{:02} {:02}:{:02}:{:02}.{:06} {}:{}] {}\n",
-        sev_prefix,
-        time.month(),
-        time.day(),
-        time.hour(),
-        time.min(),
-        time.sec(),
-        time.usec(),
-        base_filename,
-        line,
-        msg
+        sev_prefix, time.month(), time.day(), time.hour(), 
+        time.min(), time.sec(), time.usec(), base_filename, line, msg
     );
 
+    std::string colored_line = fmt::format(fg(text_color), "{}", raw_line);
+
+    // std::copy_n(message, message_len,
+                // std::ostreambuf_iterator<char>{std::cout});
     fmt::print("{}", colored_line);
 }
 
 }  // namespace wglog
 
+/*
+TODO:
+
+Issue of Wrong Formatting Color can be solved, by having
+a color class to store all the formattings and it can
+be applied to the final buffer just before printing
+
+#include <fmt/color.h>
+#include <fmt/core.h>
+#include <string>
+#include <vector>
+
+// Class B focuses entirely on string content processing
+class ClassB {
+public:
+    std::string processContent(const std::vector<int>& vec) {
+        std::string result = "";
+        for (size_t i = 0; i < vec.size(); ++i) {
+            result += std::to_string(vec[i]) + (i < vec.size() - 1 ? ", " : "");
+        }
+        return result;
+    }
+};
+
+// Class A detects vectors, sets style, and delegates to Class B
+class ClassA {
+private:
+    ClassB b_processor;
+
+public:
+    void handleVector(const std::vector<int>& vec, fmt::text_style& cumulative_style, std::string& prefix, std::string& content) {
+        // 1. Detect vector -> Save style and prefix text
+        cumulative_style |= fmt::emphasis::bold;
+        prefix = "Vector: ";
+        
+        // 2. Delegate data generation to Class B
+        content = b_processor.processContent(vec);
+    }
+};
+
+int main() {
+    std::vector<int> my_data = {1, 2, 3, 4};
+    
+    // Create state containers to collect styling and text across classes
+    fmt::text_style final_style; 
+    std::string prefix_buffer;
+    content_buffer;
+
+    ClassA worker;
+    // Class A modifies the style state and fetches content
+    worker.handleVector(my_data, final_style, prefix_buffer, content_buffer);
+
+    // ... Later in your program lifecycle, when your work is finished ...
+    // 3. Inject the final environment color (Green) right before output
+    final_style |= fg(fmt::color::green);
+
+    // 4. Merge formatting and print 
+    // This applies green+bold to the prefix, and just green to the content
+    fmt::print("{}{}\n", 
+               fmt::format(final_style, prefix_buffer), 
+               fmt::format(fg(fmt::color::green), content_buffer));
+
+    return 0;
+}
+
+*/
