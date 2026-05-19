@@ -327,6 +327,7 @@ REGISTER_CLASS_TRACKER(DatabaseConnection, public)
 {
     REGISTER_INIT(DatabaseConnection);
 public:
+    CLASS_TRACKER_CTOR(DatabaseConnection){}
     CLASS_TRACKER_CTOR(DatabaseConnection, const char* url) {
         fmt::print("Connected to DB: {}\n", url);
     }
@@ -339,9 +340,12 @@ public:
         fmt::print("Copying state across database connections.\n");
     }
 
-    // Explicitly deleting move operations to lock down ownership
-    DatabaseConnection(DatabaseConnection&&) = delete;
-    DatabaseConnection& operator=(DatabaseConnection&&) = delete;
+    CLASS_TRACKER_MOVE(DatabaseConnection){}
+    CLASS_TRACKER_ASSIGN_MOVE(DatabaseConnection){}
+
+    // // Explicitly deleting move operations to lock down ownership
+    // DatabaseConnection(DatabaseConnection&&) = delete;
+    // DatabaseConnection& operator=(DatabaseConnection&&) = delete;
 };
 
 // Multiple Inheritance
@@ -419,35 +423,81 @@ int main(int, char* argv[])
     configLogger::Config config(argv[0]);
     config.log_dir = "/home/arkyalinuxd/projects/Wglog/build";
     wglog::init(config);
-    // TRACK_CLASS_INFO();
-    // test_logs(); // PASSED
+    test_logs(); // PASSED
 
-    fmt::print("=== Scenario 0: Animal Properties ===\n");
-    Animal a1;
-    Dog d1; // Increments Dog tracker publicly, calls Animal ctor privately
-    
-    d1.bark(); // Works perfectly
+    {
+        fmt::print("=== Scenario 0: Animal Properties ===\n");
+        Animal a1;
+        Dog d1; // Increments Dog tracker publicly, calls Animal ctor privately
+        
+        d1.bark(); // Works perfectly
+    }
     Animal::saveStats("=== Scenario 0: Animal Properties ===");
+    // TRACK_CLASS_INFO(Animal); // destroys to Animal class
 
-
-    fmt::print("=== Scenario 1: Deleted Move Properties ===\n");
-    DatabaseConnection db1("localhost:5432");
-    DatabaseConnection db2 = db1; // Copy allowed
+    {
+        fmt::print("=== Scenario 1: Deleted Move Properties ===\n");
+        DatabaseConnection db1("localhost:5432");
+        DatabaseConnection db2 = db1; // Copy allowed
+    }
     // DatabaseConnection db3 = std::move(db1); // Compiling error! Move is deleted.
     DatabaseConnection::saveStats("=== Scenario 1: Deleted Move Properties ===");
+    // TRACK_CLASS_INFO(DatabaseConnection);
 
-    fmt::print("\n=== Scenario 2: Multiple Base Tracking ===\n");
-    SmartCamera sc;
-    sc.stream();
+    {
+        fmt::print("=== Scenario 6: Bulk Arrays and Init Lists ===");
 
+        // 1. Uniform initializer list copying
+        fmt::print("--- Initializer List ---\n");
+        std::initializer_list<DatabaseConnection> list = { 
+            DatabaseConnection("init_1"), 
+            DatabaseConnection("init_2") 
+        };
+
+        // 2. Fixed-size raw arrays (Calls default constructor X times)
+        fmt::print("--- Fixed Array Allocation ---\n");
+        DatabaseConnection raw_array[3]; // Fails because no default Ctor
+    }
+    DatabaseConnection::saveStats("=== Scenario 1: Deleted Move Properties ===");
+
+    {
+        fmt::println("=== Scenario 5: Container Swaps and Clears ===");
+
+        DatabaseConnection alpha("alpha_cluster:5432");
+        DatabaseConnection beta("beta_cluster:5432");
+
+        // 1. Triggers a sequence of move operations internally
+        fmt::print("--- Swapping items ---\n");
+        std::swap(alpha, beta); 
+
+        // 2. Test bulk destruction metrics
+        fmt::print("--- Vector Clearing ---\n");
+        std::vector<DatabaseConnection> temp_pool;
+        temp_pool.emplace_back("pool_1");
+        temp_pool.emplace_back("pool_2");
+        
+        // Destructors (~BaseCrtp) should fire immediately for all items in the vector
+        temp_pool.clear(); 
+    }
+    DatabaseConnection::saveStats("=== Scenario 1: Deleted Move Properties ===");
+
+    {
+        fmt::print("\n=== Scenario 2: Multiple Base Tracking ===\n");
+        SmartCamera sc;
+        sc.stream();
+    }
     // Verifying that every level of the inheritance tree tracks separately
     wglog::ClassTracker<SmartCamera>::saveStats("=== Scenario 2: Multiple Base Tracking ===");
+    // TRACK_CLASS_INFO(SmartCamera);
 
-    fmt::print("\n=== Scenario 3: Diamond Inheritance ===\n");
-    AllInOneMachine machine;
-    machine.run_diagnostic();
+    {
+        fmt::print("\n=== Scenario 3: Diamond Inheritance ===\n");
+        AllInOneMachine machine;
+        machine.run_diagnostic();
+    }
 
     wglog::ClassTracker<Camera>::saveStats("=== Scenario 3: Diamond Inheritance ===");
+    // TRACK_CLASS_INFO(SmartCamera);
 
 }
 

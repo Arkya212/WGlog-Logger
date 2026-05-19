@@ -63,15 +63,22 @@ namespace wglog
         if(this != &rhs) { \
             wglog::ClassTracker<ClassName>::operator=(std::move(rhs)); \
             this->assign_move(std::move(rhs)); \
-        } \ 
+        }\ 
         return *this; }\
         void assign_move(ClassName&& rhs) 
 
-#define TRACK_CLASS_INFO() \
-    struct ScopePrinter { \
-        const char* lbl = "END OF SCOPE";\
-        ~ScopePrinter() { ::wglog::ClassTracker::saveStats(lbl); }\
-    } __printerInstance{}
+#define TRACK_CLASS_INFO(ClassName) \
+    struct ScopePrinter_##ClassName { \
+        ~ScopePrinter_##ClassName() { wglog::ClassTracker<ClassName>::saveStats("END OF SCOPE"); } \
+    }; \
+    ScopePrinter_##ClassName __printerInstance_##ClassName
+
+
+/*
+error: qualified-id in declaration before '(' token typically occurs 
+when you attempt to define a class member function inside 
+another function (like main()) or in an incorrect scope.
+*/
 
 //Concepts for defining a class or Struct
 // Struct or Class
