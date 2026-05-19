@@ -52,7 +52,7 @@ struct fmt::formatter<wglog::WglogPair<PairType>>
         auto out = ctx.out();
         const auto& [key, value] = pair.pair_data;
 
-        out = fmt::format_to(out, "{}", fmt::styled("Pair:", fmt::emphasis::bold));
+        // out = fmt::format_to(out, "{}", fmt::styled("Pair:", fmt::emphasis::bold));
 
         // out = fmt::format_to(out, "  {} : {}", 
             // fmt::styled(key, fmt::fg(fmt::color::white)), 
