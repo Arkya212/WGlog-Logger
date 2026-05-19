@@ -8,15 +8,34 @@
 #include <concepts>
 #include <typeinfo>
 #include <fmt/core.h>
+#include <source_location>
+#include "configured_files/config.h"
+#include "config/Init.h"
+#include <iostream>
+#include <fstream>
+#include <filesystem>
+#include <chrono>
+#include <fmt/format.h>
+#include <source_location>
 
 /*
 Log the Line where saveStat is called, this will
 give info about debugging.
 */
 
-#define REGISTER_CLASS_TRACKER(ClassName) \
-    using TrackerBase = BaseCrtp<ClassName>; \
-    class ClassName : public BaseCrtp<ClassName>
+namespace fs = std::filesystem;
+
+namespace wglog
+{
+    static fs::path createLogDir();
+    static std::ofstream createLogFile(const fs::path& dirPath, const std::string& fileName);
+}
+
+#define REGISTER_CLASS_TRACKER(ClassName, AccessSpecifier) \
+    class ClassName : public wglog::ClassTracker<ClassName>
+
+#define REGISTER_INIT(ClassName) \
+    using TrackerBase = wglog::ClassTracker<ClassName>
 
 // Can take 0 or more arguments
 #define CLASS_TRACKER_CTOR(ClassName, ...) \
@@ -28,33 +47,31 @@ give info about debugging.
 #define CLASS_TRACKER_MOVE(ClassName) \
     ClassName(ClassName&& other) noexcept : TrackerBase(typename TrackerBase::TrackerToken{}, std::move(other))
 
-#define CLASS_TRACKER_CUSTOM_ASSIGN(ClassName) \
+#define CLASS_TRACKER_ASSIGN(ClassName) \
     public: \
     ClassName& operator=(const ClassName& rhs) { \
         if (this != &rhs) { \
-            BaseCrtp<ClassName>::operator=(rhs); \
+            wglog::ClassTracker<ClassName>::operator=(rhs); \
             this->assign_from(rhs); \
         } \
         return *this; }\
-    private: \
         void assign_from(const ClassName& rhs)
 
 #define CLASS_TRACKER_ASSIGN_MOVE(ClassName) \
     public: \
     ClassName& operator=(ClassName&& rhs) noexcept { \ 
         if(this != &rhs) { \
-            BaseCrtp<ClassName>::operator=(std::move(rhs)); \
-            this->assign_move(rhs); \
+            wglog::ClassTracker<ClassName>::operator=(std::move(rhs)); \
+            this->assign_move(std::move(rhs)); \
         } \ 
         return *this; }\
-    private: \
-        void assign_move(ClassName&& rhs) \
+        void assign_move(ClassName&& rhs) 
 
-#define TRACK_CLASS_INFO(Label) \
+#define TRACK_CLASS_INFO() \
     struct ScopePrinter { \
-        const char* lbl = "END OF SCOPE"; \
-        ~ScopePrinter() { BaseCrtp<TrackedItem>::printStats(lbl); } \
-    } __printerInstance{Label}
+        const char* lbl = "END OF SCOPE";\
+        ~ScopePrinter() { ::wglog::ClassTracker::saveStats(lbl); }\
+    } __printerInstance{}
 
 //Concepts for defining a class or Struct
 // Struct or Class
@@ -135,7 +152,87 @@ class ClassTracker
     }
 
     public:
-    static void saveStats(const char* label);
+    static void saveStats(const char* label, const std::source_location loc = std::source_location::current())
+    {
+        std::string base_filename = fs::path(loc.file_name()).filename().string();
+        uint32_t line = loc.line();
+
+        auto now = std::chrono::system_clock::now();
+        auto local_time = std::chrono::current_zone()->to_local(now);
+        auto time_days = std::chrono::floor<std::chrono::days>(local_time);
+        
+        std::chrono::year_month_day ymd{time_days};
+        std::chrono::hh_mm_ss hms{std::chrono::floor<std::chrono::microseconds>(local_time - time_days)};
+
+        auto month = static_cast<unsigned>(ymd.month());
+        auto day   = static_cast<unsigned>(ymd.day());
+        auto hour  = hms.hours().count();
+        auto min   = hms.minutes().count();
+        auto sec   = hms.seconds().count();
+        auto usec  = hms.subseconds().count();
+
+        std::string raw_line = fmt::format(
+            "{:02}{:02} {:02}:{:02}:{:02}.{:06} {}:{}] {}\n",
+            month, day, hour, 
+            min, sec, usec, base_filename, line, label
+        );
+
+        fs::path logDir = createLogDir();
+        std::ofstream class_log = createLogFile(logDir, "class_stats.txt");
+
+        if (class_log.is_open())
+        {
+            class_log << raw_line;
+            class_log << "  Constructors (TRACK_CTOR): " << ctor_cnt << "\n"
+                    << "  Copies       (TRACK_COPY): " << cpy_cnt << "\n"
+                    << "  Moves        (TRACK_MOVE): " << move_cnt << "\n"
+                    << "  Copy Assigns (operator=) : " << assign_cpy_cnt << "\n"
+                    << "  Move Assigns (operator=) : " << assign_move_cnt << "\n"
+                    << "  Destructors  (~BaseCrtp) : " << dtor_cnt << "\n"
+                    << "  Active Tracked Objects   : " << (total_created_cnt - dtor_cnt) << "\n"
+                    << "====================================\n";
+
+            class_log.close();
+        }
+    }
+
+    static fs::path createLogDir()
+    {
+        fs::path cwd = configLogger::Config::getInstance().log_dir;
+        fs::path full_dir_path= cwd/WGLOG_DEFAULT/WGLOG_CLASS_LOGGER;
+
+        try
+        {
+            full_dir_path = cwd/WGLOG_DEFAULT/WGLOG_CLASS_LOGGER;
+            if(fs::create_directories(full_dir_path))
+            {
+                fmt::println("Class Log dir created at {}", full_dir_path.string());
+            }
+            else
+            {
+                fmt::println("Directory exists {}", full_dir_path.string());
+            }
+        }
+        catch(const fs::filesystem_error& e)
+        {
+            fmt::println(stderr, "{}", e.what());
+        }
+        
+        return full_dir_path;
+    }
+
+    static std::ofstream createLogFile(const fs::path& dirPath, const std::string& fileName)
+    {
+        fs::path filePath = dirPath / fileName;
+        std::ofstream file(filePath, std::ios::out | std::ios::app);
+
+        if (!file.is_open()) 
+        {
+            fmt::println(stderr, "Warning: Could not create file at {}", filePath.string());
+        }
+
+        return file;
+    } 
 };
 
 }

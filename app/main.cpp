@@ -157,14 +157,12 @@ void test_logs()
         }
     );
 
-    std::cout << "************MAP is NORMAL***************" << "\n";
     //Fail 3 : Solved
     WERR(
         "Temporary pair: {}",
         std::make_pair(999, "temporary")
     );
 
-    std::cout << "************MAP is NORMAL***************" << "\n";
     WERR(
         "Temporary nested pair: {}",
         std::make_pair(
@@ -266,13 +264,191 @@ void test_logs()
     WINFO("Deep nested structure: {}", deep);
 }
 
+class Animal;
+class Dog;
+class DatabaseConnection;
+class Scanner;
+class Printer;
+class PoweredDevice;
+class SmartCamera;
+class NetworkNode;
+class Camera;
+// --- Animal Definition ---
+REGISTER_CLASS_TRACKER(Animal, public)
+{
+    REGISTER_INIT(Animal);
+public:
+    CLASS_TRACKER_CTOR(Animal) {}
+    
+    virtual ~Animal() {
+        fmt::print("This is a custom dtor of Animal called!\n");
+    }
+
+    CLASS_TRACKER_COPY(Animal) {
+        fmt::print("Copy Ctor for Animal Called\n");
+    }
+
+    CLASS_TRACKER_MOVE(Animal) {
+        fmt::print("Move Ctor for Animal Called\n");
+    }
+
+    // Macro body acts as the function signature; {} becomes the body of assign_from / assign_move
+    CLASS_TRACKER_ASSIGN(Animal) {
+        fmt::print("Copy Assignment Logic for Animal\n");
+    }
+    
+    CLASS_TRACKER_ASSIGN_MOVE(Animal) {
+        fmt::print("Move Assignment Logic for Animal\n");
+    }
+
+    virtual void voice() {
+        fmt::print("Generic Animal Voice\n");
+    }
+};
+
+// --- Dog Definition ---
+// Inherits publicly from its own tracking base, but privately implements Animal
+REGISTER_CLASS_TRACKER(Dog, public), protected Animal
+{
+    REGISTER_INIT(Dog);
+public:
+    // Explicitly chain to private Animal constructor 
+    CLASS_TRACKER_CTOR(Dog), Animal() {}
+
+    void bark() {
+        // Can access private Animal methods internally
+        this->voice(); 
+        fmt::print("Woof Woof!\n");
+    }
+};
+
+// Deleting Move Ctors
+REGISTER_CLASS_TRACKER(DatabaseConnection, public)
+{
+    REGISTER_INIT(DatabaseConnection);
+public:
+    CLASS_TRACKER_CTOR(DatabaseConnection, const char* url) {
+        fmt::print("Connected to DB: {}\n", url);
+    }
+
+    CLASS_TRACKER_COPY(DatabaseConnection) {
+        fmt::print("Cloning database connection channel.\n");
+    }
+
+    CLASS_TRACKER_ASSIGN(DatabaseConnection) {
+        fmt::print("Copying state across database connections.\n");
+    }
+
+    // Explicitly deleting move operations to lock down ownership
+    DatabaseConnection(DatabaseConnection&&) = delete;
+    DatabaseConnection& operator=(DatabaseConnection&&) = delete;
+};
+
+// Multiple Inheritance
+// Interface 1
+REGISTER_CLASS_TRACKER(Camera, public) {
+    REGISTER_INIT(Camera);
+public:
+    CLASS_TRACKER_CTOR(Camera) {}
+    virtual void capture() { fmt::print("Capturing frame...\n"); }
+};
+
+// Interface 2
+REGISTER_CLASS_TRACKER(NetworkNode, public) {
+    REGISTER_INIT(NetworkNode);
+public:
+    CLASS_TRACKER_CTOR(NetworkNode) {}
+    virtual void connect() { fmt::print("Connecting to network...\n"); }
+};
+
+// Hybrid Derived Class utilizing Multiple Inheritance
+REGISTER_CLASS_TRACKER(SmartCamera, public)
+    , public Camera, public NetworkNode 
+{
+    REGISTER_INIT(SmartCamera);
+public:
+    // Forward chain to all base class constructors
+    CLASS_TRACKER_CTOR(SmartCamera), Camera(), NetworkNode() {}
+
+    void stream() {
+        connect();
+        capture();
+        fmt::print("Streaming data live.\n");
+    }
+};
+
+//Diamond Problem
+// Common Root
+class PoweredDevice {
+public:
+    virtual void power_on() { fmt::print("Powering up hardware...\n"); }
+};
+
+// Left branch with tracking
+REGISTER_CLASS_TRACKER(Printer, public), public virtual PoweredDevice {
+    REGISTER_INIT(Printer);
+public:
+    CLASS_TRACKER_CTOR(Printer) {}
+};
+
+// Right branch with tracking
+REGISTER_CLASS_TRACKER(Scanner, public), public virtual PoweredDevice {
+    REGISTER_INIT(Scanner);
+public:
+    CLASS_TRACKER_CTOR(Scanner) {}
+};
+
+// Combined bottom of the diamond
+REGISTER_CLASS_TRACKER(AllInOneMachine, public)
+    , public Printer, public Scanner 
+{
+    REGISTER_INIT(AllInOneMachine);
+public:
+    // PoweredDevice is initialized directly by the most derived class
+    CLASS_TRACKER_CTOR(AllInOneMachine), PoweredDevice(), Printer(), Scanner() {}
+    
+    void run_diagnostic() {
+        power_on(); // Resolves unambiguously via virtual inheritance
+        fmt::print("All-in-One system check clear!\n");
+    }
+};
+
+
 int main(int, char* argv[])
 {
     configLogger::Config config(argv[0]);
     config.log_dir = "/home/arkyalinuxd/projects/Wglog/build";
     wglog::init(config);
+    // TRACK_CLASS_INFO();
+    // test_logs(); // PASSED
+
+    fmt::print("=== Scenario 0: Animal Properties ===\n");
+    Animal a1;
+    Dog d1; // Increments Dog tracker publicly, calls Animal ctor privately
     
-    test_logs();
+    d1.bark(); // Works perfectly
+    Animal::saveStats("=== Scenario 0: Animal Properties ===");
+
+
+    fmt::print("=== Scenario 1: Deleted Move Properties ===\n");
+    DatabaseConnection db1("localhost:5432");
+    DatabaseConnection db2 = db1; // Copy allowed
+    // DatabaseConnection db3 = std::move(db1); // Compiling error! Move is deleted.
+    DatabaseConnection::saveStats("=== Scenario 1: Deleted Move Properties ===");
+
+    fmt::print("\n=== Scenario 2: Multiple Base Tracking ===\n");
+    SmartCamera sc;
+    sc.stream();
+
+    // Verifying that every level of the inheritance tree tracks separately
+    wglog::ClassTracker<SmartCamera>::saveStats("=== Scenario 2: Multiple Base Tracking ===");
+
+    fmt::print("\n=== Scenario 3: Diamond Inheritance ===\n");
+    AllInOneMachine machine;
+    machine.run_diagnostic();
+
+    wglog::ClassTracker<Camera>::saveStats("=== Scenario 3: Diamond Inheritance ===");
+
 }
 
 
