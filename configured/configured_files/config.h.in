@@ -4,3 +4,89 @@
 
 static constexpr std::string_view WGLOG_DEFAULT = "@wglog@";
 static constexpr bool WGLOG_COLOR_ENABLED = true;
+static constexpr std::string_view WGLOG_CLASS_LOGGER = "@class_info@";
+
+
+// namespace wglog {
+
+// // Your existing static global compile-time configuration switch
+// static constexpr bool WGLOG_COLOR_ENABLED = true;
+
+// class WglogSink {
+// private:
+//     std::string file_path;
+//     bool runtime_color_enabled = false; // Tracks actual output target state
+
+// public:
+//     void initialize(const std::string& target_path) 
+//     {
+//         this->file_path = target_path;
+
+//         // 1. If colors are disabled globally at compile time, hard-lock it to false.
+//         if constexpr (!WGLOG_COLOR_ENABLED) 
+//         {
+//             this->runtime_color_enabled = false;
+//         } 
+//         else 
+//         {
+//             // 2. If enabled at compile time, dynamically check if the target is a real terminal.
+//             this->runtime_color_enabled = determine_color_capability(target_path);
+//         }
+//     }
+
+//     void send(google::LogSeverity severity, const char* /*full_filename*/,
+//               const char* base_filename, int line,
+//               const google::LogMessageTime& time, const char* message,
+//               std::size_t message_len) 
+//     {
+//         std::string_view msg(message, message_len);
+        
+//         // 3. Evaluate the unified runtime flag
+//         if (this->runtime_color_enabled) 
+//         {
+//             // Print ANSI colored line to terminal
+//         } 
+//         else 
+//         {
+//             // Print plane, clean text to file
+//         }
+//     }
+// };
+
+// } // namespace wglog
+
+// #include <string>
+
+// #if defined(_WIN32)
+// #  include <io.h>
+// #  define ISATTY(fd) _isatty(fd)
+// #  define STDOUT_FILENO 1
+// #  define STDERR_FILENO 2
+// #else
+// #  include <unistd.h>
+// #  define ISATTY(fd) isatty(fd)
+// #endif
+
+// bool determine_color_capability(const std::string& log_file_path) 
+// {
+//     // 1. If path is empty, stdout, or a standard linux stdout pipe
+//     if (log_file_path.empty() || log_file_path == "stdout" || log_file_path == "/dev/stdout") 
+//     {
+//         // Returns true only if file descriptor 1 is an active interactive screen
+//         return ISATTY(STDOUT_FILENO) != 0; 
+//     }
+    
+//     // 2. If path routes explicitly to the standard error console stream
+//     if (log_file_path == "stderr" || log_file_path == "/dev/stderr") 
+//     {
+//         // Returns true only if file descriptor 2 is an active interactive screen
+//         return ISATTY(STDERR_FILENO) != 0;
+//     }
+
+//     // 3. The target is a disk file (e.g. "app.log" or "/var/log/app.log")
+//     // Files cannot interpret ANSI color codes, so always return false
+//     return false; 
+// }
+
+
+// */
