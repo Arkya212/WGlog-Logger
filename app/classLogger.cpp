@@ -1,4 +1,4 @@
-#include "classLogger/classLogger.h"
+#include "classLogger/ProxyLogger.h"
 
 // ============================================================================
 // CASE 1: Full Custom Control (Custom Ctor, Custom Copy, Custom Move)
