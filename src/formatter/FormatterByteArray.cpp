@@ -14,8 +14,12 @@ std::string_view FormatByteArrayStrategy::format(std::vector<char>& buff, std::s
     std::size_t old_capacity = buff.capacity();
     buff.clear(); // Doesn't change capacity but may reallocate
 
-    fmt::format_to(std::back_inserter(buff), 
-                "WLOG_START | {} | WLOG_END", input_msg); //TODO: Change this WLOG to WINFO, WFATAL depeding on severity
+    /*
+    Post Formatting Strategy is already handled inside send() function by glog.
+    No need of this here
+    */
+    // fmt::format_to(std::back_inserter(buff), 
+    //             "WGLOG_START | {} | WGLOG_END\n", input_msg); //TODO: Change this WLOG to WINFO, WFATAL depeding on severity
 
     if(old_capacity != buff.capacity())
     {
