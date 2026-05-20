@@ -36,7 +36,7 @@ wglog::LogStreamProxy::~LogStreamProxy()
     
     //Post Formatting just before logging.
     std::string_view original_msg(_output_buffer.data(), _output_buffer.size());
-    std::string_view glog_msg= _byte_array_formatter->formatCharBuffer(_output_buffer, original_msg);
+    // std::string_view glog_msg= _byte_array_formatter->formatCharBuffer(_output_buffer, original_msg);
 
     // std::string temp;
     // for(auto ele: _output_buffer)
@@ -49,14 +49,14 @@ wglog::LogStreamProxy::~LogStreamProxy()
     // std::cout << "MSG SIZE: "<<glog_msg.size() << "\n";
 
 
-    if(glog_msg.size() < GLOG_MAX_SIZE)
+    if(original_msg.size() < GLOG_MAX_SIZE)
     {
-        google::LogMessage(_file, _line, static_cast<google::LogSeverity>(_severity)).stream() << glog_msg;
+        google::LogMessage(_file, _line, static_cast<google::LogSeverity>(_severity)).stream() << original_msg;
     }
     else
     {
         //TODO: mmap and get the file read logic here.
-        std::string temp = "Fuck you I am not logging this shit! ";
+        std::string temp = "I am not logging this shit! ";
         google::LogMessage(_file, _line, static_cast<google::LogSeverity>(_severity)).stream() << temp;
     }
 }
