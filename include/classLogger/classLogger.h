@@ -206,11 +206,14 @@ class ClassTracker
     static fs::path createLogDir()
     {
         fs::path cwd = configLogger::Config::getInstance().log_dir;
-        fs::path full_dir_path= cwd/WGLOG_DEFAULT/WGLOG_CLASS_LOGGER;
+        fs::path full_dir_path= cwd;
+
 
         try
         {
-            full_dir_path = cwd/WGLOG_DEFAULT/WGLOG_CLASS_LOGGER;
+            full_dir_path /= WGLOG_DEFAULT;
+            full_dir_path /= WGLOG_CLASS_LOGGER;
+
             if(fs::create_directories(full_dir_path))
             {
                 fmt::println("Class Log dir created at {}", full_dir_path.string());
