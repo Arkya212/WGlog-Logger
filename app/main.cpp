@@ -417,14 +417,9 @@ public:
     }
 };
 
-
-int main(int, char* argv[])
+void test_class_tracker()
 {
-    configLogger::Config config(argv[0]);
-    config.log_dir = "/home/arkyalinuxd/projects/Wglog/build";
-    wglog::init(config);
-    test_logs(); // PASSED
-
+    
     {
         fmt::print("=== Scenario 0: Animal Properties ===\n");
         Animal a1;
@@ -498,7 +493,25 @@ int main(int, char* argv[])
 
     wglog::ClassTracker<Camera>::saveStats("=== Scenario 3: Diamond Inheritance ===");
     // TRACK_CLASS_INFO(SmartCamera);
+}
 
+void test_file_logging()
+{
+    // WGLOGFILE(wglog::WglogFile("open.txt")); //Fails because string_view conversion not possible
+    wglog::WglogFile file("open.txt");
+    // WGLOGFILE(file); //Fails because we need fmt string before passing file
+    WGLOGFILE("Logging file object: {}", file); // Works
+}
+
+
+int main(int, char* argv[])
+{
+    configLogger::Config config(argv[0]);
+    config.log_dir = "/home/arkyalinuxd/projects/Wglog/build";
+    wglog::init(config);
+    test_logs(); // PASSED
+    test_class_tracker(); //PASSED
+    test_file_logging();
 }
 
 

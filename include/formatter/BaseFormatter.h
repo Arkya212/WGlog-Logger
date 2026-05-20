@@ -112,6 +112,13 @@ auto prepare_args(T&& arg)
     {
         auto log_file_item = std::forward<T>(arg);
         log_file_item.checkFileStatusRuntime(); 
+
+        //TODO: Submission to Class that processes the files should come here
+
+        // Log a Msg for File Path Received.
+        //TODO: This should be Error or INFO depending on if arg succeeded or not
+        // Should be a callback
+        return ("WglogFile Received: "+ arg.file_path + " Logging under wglog/");
     }
 
     else

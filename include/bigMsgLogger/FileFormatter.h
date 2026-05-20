@@ -39,8 +39,12 @@ struct WglogFile
     explicit constexpr WglogFile(T&& file) : file_path(std::forward<T>(file))
     {}
 
-    template <typename T>
-    explicit WglogFile(T) = delete; 
+    //TODO: Fix it for non-sense types.
+    // template <typename T>
+    // explicit WglogFile(T) = delete; 
+
+    WglogFile(const WglogFile&) = default;
+    WglogFile(WglogFile&&) noexcept = default;
 
     bool checkFileStatusRuntime()
     {
