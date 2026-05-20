@@ -44,4 +44,11 @@ This Won't fill the buffer
 #define WFATAL(...) \
     wglog::log_formatted(Severity::FATAL, __FILE__, __LINE__, __VA_ARGS__)
 
+// Call the overload log_formatted for either INFO or error
+// at run time and only takes const char* or files like that
+// Also the function should support fmt + file, so multiple
+// overloads need to be added.
+#define WGLOGFILE(...) \
+    wglog::log_formatted(Severity::INFO, __FILE__, __LINE__, __VA_ARGS__)
+
 
