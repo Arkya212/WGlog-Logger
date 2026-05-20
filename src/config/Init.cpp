@@ -47,15 +47,36 @@ namespace wglog
             return;
         }
 
-        //Checking if the Sink is a Terminal that Supports ANSI
-        // OR a normal text file
-
         wglog::validateConfig(cfg);
         std::string fp = createDefaultLogDir(cfg);
+
+        /*
+        So, what my usecase is, write ./log and argv captures it
+        and I override, LogSink::send(...) of glog and change 
+        formatting of my msg. Now, init() function I register the 
+        sink, now I want to change the sink to a file that is 
+        terminal, If not, use default, how do I do that?
+        
+        pass a file descriptor to LogSink object and write
+        the formatted msg to it.
+        */
+        //Checking if the Sink is a Terminal that Supports ANSI
+        // OR a normal text file
+        // if(hasTerminalSupport(...))
+        // {
+
+        // }
 
         FLAGS_log_dir = fp;
         FLAGS_logtostderr = cfg.log_to_stderr;
         FLAGS_minloglevel = static_cast<google::int32>(cfg.min_level);
+
+        /*
+        By default, glog copies any log message with a severity of 
+        ERROR or FATAL directly to stderr. By setting this flag
+        only Fatal logs will be printed.
+        */
+        FLAGS_stderrthreshold= static_cast<google::int32>(Severity::FATAL);
         auto& obj = configLogger::CmdLineArgsSingleton::getInstance();
 
         //Making shared pointer CmdLineSingleton so that the function can use this.
