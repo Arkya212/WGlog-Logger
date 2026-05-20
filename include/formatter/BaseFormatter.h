@@ -10,6 +10,7 @@
 #include "VectorFormatter.h"
 #include "MapFormatter.h"
 #include "PairFormatter.h"
+#include "bigMsgLogger/FileFormatter.h"
 
 namespace wglog
 {
@@ -57,6 +58,31 @@ inline void log_formatted(Severity sev, const char* file, int line,
     }
 }
 
+/*
+Some explanation about the flow:
+- wglog::IsWglogFile<RawT> means the whole object
+WglogFile("app.log"); and not just part of it.
+This is checked at compile time to see if types
+match
+
+- "app.log" is passed to the WglogFile ctor. 
+Because the ctor is constexpr, it simply 
+copies the pointer (file_path = "app.log") 
+instantly with zero OS calls.
+
+- A temporary object of type 
+wglog::WglogFile<const char*> is created 
+in memory as an rvalue reference (&&).
+
+- auto log_file_item = wglog::WglogFile{std::forward<T>(arg)};
+Because arg is already a WglogFile, this will not 
+trigger your templated const char* / std::string ctor.
+Instead, it triggers the implicit copy or move ctor 
+generated automatically by C++ for your struct.
+
+More in CppConcepts...
+*/
+
 
 
 
@@ -80,6 +106,12 @@ auto prepare_args(T&& arg)
     else if constexpr (wglog::IsPair<RawT>)
     {
         return wglog::WglogPair<RawT>{std::forward<T>(arg)};
+    }
+
+    else if constexpr (wglog::IsWglogFile<RawT>)
+    {
+        auto log_file_item = std::forward<T>(arg);
+        log_file_item.checkFileStatusRuntime(); 
     }
 
     else
