@@ -3,8 +3,8 @@
 #include <string_view>
 
 static constexpr std::string_view WGLOG_DEFAULT = "@wglog@";
+static constexpr std::string_view WGLOG_CLASS_LOGGER = "@classInfo@";
 static constexpr bool WGLOG_COLOR_ENABLED = true;
-static constexpr std::string_view WGLOG_CLASS_LOGGER = "@class_info@";
 
 
 // namespace wglog {

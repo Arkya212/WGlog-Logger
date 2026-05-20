@@ -1,4 +1,5 @@
 set(wglog "wglog") 
+set(classInfo "classInfo")
 
 # Generate the file
 configure_file(
