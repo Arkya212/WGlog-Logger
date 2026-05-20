@@ -5,6 +5,7 @@
 static constexpr std::string_view WGLOG_DEFAULT = "@wglog@";
 static constexpr std::string_view WGLOG_CLASS_LOGGER = "@classInfo@";
 static constexpr bool WGLOG_COLOR_ENABLED = true;
+static const std::uintmax_t BLOCK_SIZE = 4096;
 
 
 // namespace wglog {

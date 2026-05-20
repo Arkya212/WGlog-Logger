@@ -1,5 +1,6 @@
 set(wglog "wglog") 
 set(classInfo "classInfo")
+set(BLOCK_SIZE 4096)
 
 # Generate the file
 configure_file(
