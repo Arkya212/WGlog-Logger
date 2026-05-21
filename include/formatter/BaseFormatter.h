@@ -10,7 +10,7 @@
 #include "VectorFormatter.h"
 #include "MapFormatter.h"
 #include "PairFormatter.h"
-#include "bigMsgLogger/FileFormatter.h"
+#include "fileLogger/FileFormatter.h"
 
 namespace wglog
 {

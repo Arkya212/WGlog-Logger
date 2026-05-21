@@ -3,3 +3,4 @@
 #include "config/Init.h"
 #include "utils/LogUtils.h"
 #include "classLogger/classLogger.h"
+#include "fileLogger/FileFormatter.h"
