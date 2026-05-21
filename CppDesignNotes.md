@@ -425,3 +425,37 @@ By leveraging RAII (Resource Acquisition Is Initialization):
 - The file path data is guaranteed to stay alive in memory exactly as long as your WglogFile object exists, completely neutralizing the dangling pointer threat.
 
 Would you like to explore how to optimize this storage further using C++20's std::string_view if you can guarantee the lifetime of your input strings?
+
+---
+
+## The Problem of Binding to Any argument triggering infinite recursion at compile time
+
+---
+The reason Args&&... failed while T&& worked comes down to implicit conversions and how the C++ compiler picks the best matching function (Overload Resolution).
+
+## 1. Args&&... is an Exact Match for Everything
+
+When you passed wglog::WglogFile("open.txt"), the compiler had to choose between your two original overloads:
+
+   1. log_formatted(Severity, const char*, int, Args&&...)
+   2. log_formatted(Severity, const char*, int, std::string_view, Args&&...)
+
+Because Args&&... can bind to absolutely anything without any conversions, it is considered an exact match.
+To pick the second overload, the compiler would have to implicitly convert your wglog::WglogFile temporary object into a std::string_view. Since an exact match (Args&&...) requires zero conversions, the compiler greedily selected the first overload every single time. This triggered the infinite recursion and caused the hang.
+
+## 2. Why T&& Fixed It
+
+In C++, a non-variadic template (template <typename T>) is considered more specialized than a variadic template (template <typename... Args>).
+When you introduced T&&:
+
+- The compiler saw a single argument being passed.
+- It had to choose between a function taking exactly one template argument (T&&) and a function taking an indefinite parameter pack (Args&&...).
+- The rules of C++ state that a fixed-length template is a better match than a variadic pack.
+
+By matching T&&, the compiler was forced into your new base-case function, which manually inserted the missing "{}" string view and broke the infinite loop.
+
+## 3. Why the Temporary Failed Initially
+
+When you tried WGLOGFILE(wglog::WglogFile("open.txt")) with your old Args&&... setup, it failed because the infinite runtime recursion hit a wall.
+When you switched to a named variable (file), you gave it an lvalue type. If you were still using the unconstrained Args&&... code at that exact moment, it would still match Args&&..., but changing the code to T&& completely solved the type-matching hierarchy for both temporaries and named variables.
+Would you like to see how to use C++ Concepts (requires) to clean this up further so you only need one master function instead of multiple overloads?
