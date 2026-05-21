@@ -42,6 +42,13 @@ while writing prepare_args, it changes its type... TODO: Complete
 */
 namespace wglog {
 
+// Only one argument T is allowed.
+template <typename T>
+inline void log_formatted(Severity sev, const char* file, int line, T&& args)
+{
+    return log_formatted(sev, file, line, std::string_view("{}"), std::forward<T>(args));
+}
+
 template <typename... Args>
 inline void log_formatted(Severity sev, const char* file, int line, 
                           std::string_view format_str, Args&&... args) 

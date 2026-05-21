@@ -497,9 +497,9 @@ void test_class_tracker()
 
 void test_file_logging()
 {
-    // WGLOGFILE(wglog::WglogFile("open.txt")); //Fails because string_view conversion not possible
+    WGLOGFILE(wglog::WglogFile("open.txt")); //Works after adding overload
     wglog::WglogFile file("open.txt");
-    // WGLOGFILE(file); //Fails because we need fmt string before passing file
+    WGLOGFILE(file); //Works now after load.
     WGLOGFILE("Logging file object: {}", file); // Works
 }
 
