@@ -87,9 +87,11 @@ endif()
 
 # Project Directories
 add_subdirectory(configured)
+add_subdirectory(external)
 add_subdirectory(include)
 add_subdirectory(src)
 add_subdirectory(app)
+add_subdirectory(tasks)
 
 # INSTALL TARGETS FOR LIBRARY AND EXECUTABLE
 install(
