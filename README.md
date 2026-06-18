@@ -96,10 +96,10 @@ The repository is organized into clearly separated components:
 - `include/` — public headers and logging modules
 - `src/` — implementation files
 - `app/` — executable entry point
-- `tests/` — unit tests
-- `benchmarks/` — performance benchmarks
 - `cmake/` — reusable CMake modules
-- `configured/` — generated/configured headers and files
+- `configured/` — generated/configured headers and files in CMake
+- `design/` — design under development
+- `tests/` — basic tests that have been performed
 
 ## Tech stack
 
