@@ -48,6 +48,8 @@ This Won't fill the buffer
 // at run time and only takes const char* or files like that
 // Also the function should support fmt + file, so multiple
 // overloads need to be added.
+// Files can have the above 4 log levels, so I think there shouldn't be this distinction.
+// Types must be extracted from the Variadic macro and then used to make a new File Chain.
 #define WGLOGFILE(...) \
     wglog::log_formatted(Severity::INFO, __FILE__, __LINE__, __VA_ARGS__)
 

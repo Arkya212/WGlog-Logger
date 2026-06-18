@@ -108,8 +108,6 @@ The repository is organized into clearly separated components:
 - **Dependency management:** CPM
 - **Logging:** Google glog
 - **Formatting:** fmt
-- **Testing:** GoogleTest
-- **Benchmarking:** Google Benchmark
 
 ## Build instructions
 
