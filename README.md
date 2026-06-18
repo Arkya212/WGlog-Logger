@@ -100,6 +100,8 @@ The repository is organized into clearly separated components:
 - `configured/` — generated/configured headers and files in CMake
 - `design/` — design under development
 - `tests/` — basic tests that have been performed
+- `tasks/` — demonstrates proof of concept for further features through small code
+- `external/` — including external dependencies for in-source compilation.
 
 ## Tech stack
 
